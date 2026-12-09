@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Épure : installeur pour Arch Linux
+# Aube : installeur pour Arch Linux
 #
-#   git clone https://github.com/<toi>/epure && cd epure && ./install.sh
+#   git clone https://github.com/aissa59330/aube && cd aube && ./install.sh
 #
 # Options :
 #   --no-deps   ne pas installer les paquets

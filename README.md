@@ -1,4 +1,4 @@
-# Épure
+# Aube
 
 Un bureau calme pour **Arch Linux + Hyprland**, fait avec Quickshell.
 Barre fine flottante, lanceur, centre de contrôle, réglages graphiques et bascule automatique **jour / nuit**.
@@ -13,8 +13,8 @@ Barre fine flottante, lanceur, centre de contrôle, réglages graphiques et basc
 ## Installation
 
 ```bash
-git clone https://github.com/aissa59330/epure.git
-cd epure
+git clone https://github.com/aissa59330/aube.git
+cd aube
 ./install.sh
 ```
 
