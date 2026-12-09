@@ -25,7 +25,7 @@ PKGS=(
   hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland
   quickshell awww
   kitty nautilus starship
-  jq cliphist wl-clipboard brightnessctl playerctl wireplumber libnotify xdg-utils glib2
+  grim slurp jq cliphist wl-clipboard brightnessctl playerctl wireplumber libnotify xdg-utils glib2
   power-profiles-daemon networkmanager bluez bluez-utils
   python python-pillow python-numpy
   inter-font ttf-jetbrains-mono ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji

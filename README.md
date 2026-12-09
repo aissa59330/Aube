@@ -1,7 +1,7 @@
 # Aube
 
 Un bureau calme pour **Arch Linux + Hyprland**, fait avec Quickshell.
-Barre fine flottante, lanceur, centre de contrôle, réglages graphiques et bascule automatique **jour / nuit**.
+Barre fine flottante, lanceur, centre de contrôle, réglages graphiques et bascule automatique **jour / nuit** (8 h / 19 h).
 
 | Jour | Nuit |
 |---|---|
@@ -10,7 +10,33 @@ Barre fine flottante, lanceur, centre de contrôle, réglages graphiques et basc
 | ![Centre de contrôle jour](screenshots/jour-centre-controle.png) | ![Centre de contrôle nuit](screenshots/nuit-centre-controle.png) |
 | ![Réglages jour](screenshots/jour-reglages.png) | ![Réglages nuit](screenshots/nuit-reglages.png) |
 
-## Installation
+---
+
+## Sommaire
+
+1. [Prérequis](#1-prérequis)
+2. [Installation](#2-installation)
+3. [Premier démarrage](#3-premier-démarrage)
+4. [Raccourcis clavier](#4-raccourcis-clavier)
+5. [Utilisation](#5-utilisation)
+6. [Personnalisation](#6-personnalisation)
+7. [Mise à jour](#7-mise-à-jour)
+8. [Désinstaller / revenir en arrière](#8-désinstaller--revenir-en-arrière)
+9. [Dépannage](#9-dépannage)
+10. [Contenu du dépôt](#10-contenu-du-dépôt)
+
+---
+
+## 1. Prérequis
+
+- **Arch Linux** à jour (`sudo pacman -Syu`)
+- Un utilisateur normal avec `sudo`
+- `git` : `sudo pacman -S --needed git`
+- Clavier **AZERTY** par défaut (voir [Clavier QWERTY](#clavier-qwerty))
+
+Versions minimales : **Hyprland 0.56** (config en Lua) et **Quickshell 0.3**. Les deux sont dans les dépôts officiels.
+
+## 2. Installation
 
 ```bash
 git clone https://github.com/aissa59330/aube.git
@@ -18,34 +44,189 @@ cd aube
 ./install.sh
 ```
 
-Le script installe les paquets (`pacman`), sauvegarde ta config actuelle dans `~/.config/epure-backup-<date>`, puis copie le thème.
-Déconnecte-toi et ouvre une session **Hyprland**.
+| Option | Effet |
+|---|---|
+| `-y` | ne pose aucune question |
+| `--no-deps` | ne touche pas aux paquets (copie seulement le thème) |
 
-## Raccourcis
+### Ce que fait le script
+
+1. Installe les paquets nécessaires avec `pacman` (Hyprland, Quickshell, kitty, polices…)
+2. Propose d'activer `power-profiles-daemon` et `bluetooth`
+3. **Sauvegarde** ta config actuelle dans `~/.config/epure-backup-<date>/`
+4. Copie le thème :
+
+| Élément | Destination |
+|---|---|
+| Shell Quickshell | `~/.config/quickshell/Epure/` |
+| Hyprland | `~/.config/hypr/hyprland.lua`, `hypridle.conf` |
+| Réglages | `~/.config/epure/` (jamais écrasés s'ils existent) |
+| Terminal / invite | `~/.config/kitty/kitty.conf`, `~/.config/starship.toml` |
+| Scripts | `~/.local/bin/epure-*`, `mac-*` |
+| Fonds d'écran | `~/Pictures/Wallpapers/` |
+
+> Le nom interne du thème est `Epure` (commande `qs -c Epure`, scripts `epure-*`). C'est normal.
+
+## 3. Premier démarrage
+
+1. Déconnecte-toi.
+2. Dans ton gestionnaire de connexion, choisis la session **Hyprland**.
+   Sans gestionnaire de connexion : tape `Hyprland` dans le TTY après t'être connecté.
+3. La barre apparaît en haut. Appuie sur `SUPER + I` pour ouvrir les **Réglages**.
+
+Pour l'invite starship dans le terminal, ajoute à la fin de `~/.bashrc` :
+
+```bash
+eval "$(starship init bash)"
+```
+
+## 4. Raccourcis clavier
+
+`SUPER` = touche Windows.
+
+### Shell
 
 | Touche | Action |
 |---|---|
-| `SUPER + Espace` / `SUPER + D` | Lanceur (applis, calcul, `/` fichiers) |
+| `SUPER + Espace` / `SUPER + D` / `SUPER + R` | Lanceur |
 | `SUPER + V` | Presse-papiers |
+| `SUPER + N` | Centre de contrôle |
 | `SUPER + I` | Réglages |
-| `SUPER + SHIFT + T` | Jour / nuit |
-| `SUPER + Z` | Ancrer la fenêtre |
+| `SUPER + TAB` | Vue d'ensemble des bureaux |
+| `SUPER + SHIFT + T` | Basculer jour / nuit |
 | `SUPER + O` | Mode concentration |
+| `SUPER + L` | Verrouiller l'écran |
+
+### Fenêtres
+
+| Touche | Action |
+|---|---|
 | `SUPER + Q` / `SUPER + Entrée` | Terminal (kitty) |
+| `SUPER + E` | Fichiers (Nautilus) |
+| `SUPER + C` | Fermer la fenêtre |
+| `SUPER + F` | Agrandir |
+| `SUPER + SHIFT + F` | Plein écran |
+| `SUPER + SHIFT + V` | Fenêtre flottante |
+| `SUPER + M` / `SUPER + SHIFT + M` | Réduire / ramener |
+| `SUPER + Z` | Ancrer la fenêtre (menu) |
+| `SUPER + CTRL + flèches` | Ancrer à gauche / droite / haut / bas |
+| `SUPER + flèches` | Changer de fenêtre |
 | `ALT + TAB` | Fenêtre précédente |
+| `SUPER + clic gauche / droit` | Déplacer / redimensionner |
 
-## Contenu
+### Bureaux
+
+| Touche | Action |
+|---|---|
+| `SUPER + & é " ' ( - è _ ç à` | Aller au bureau 1 à 10 |
+| `SUPER + SHIFT + (même touche)` | Envoyer la fenêtre sur ce bureau |
+| `SUPER + S` | Bureau caché « magic » |
+| `SUPER + molette` | Bureau suivant / précédent |
+
+### Divers
+
+| Touche | Action |
+|---|---|
+| `Impr` | Capture d'une zone |
+| `SHIFT + Impr` | Capture de l'écran |
+| `SUPER + SHIFT + ALT + Q` | Quitter Hyprland |
+
+Captures enregistrées dans `~/Pictures/Screenshots/`.
+
+## 5. Utilisation
+
+- **Lanceur** : tape le nom d'une appli, un calcul (`12*8`) ou `/` pour chercher un fichier.
+- **Jour / nuit** : automatique à 8 h et 19 h. Dans Réglages › Apparence tu peux forcer *Jour* ou *Nuit*.
+  Le changement s'applique à la barre, au fond d'écran, à kitty, aux applis GTK et à l'écran de verrouillage.
+- **Mise en veille** : écran assombri à 4 min 30, verrouillé à 5 min, éteint à 5 min 30, veille à 15 min (sur batterie seulement).
+
+## 6. Personnalisation
+
+Presque tout se règle dans la fenêtre **Réglages** (`SUPER + I`) : couleur d'accent, police, fond d'écran, barre, animations, écran de verrouillage, mise à l'échelle…
+Ces choix sont enregistrés dans `~/.config/epure/settings.json` et `~/.config/epure/hypr.lua`.
+
+### Écrans
+
+Mets ta config d'écrans dans `~/.config/hypr/monitors.lua`, par exemple :
+
+```lua
+hl.monitor({ output = "eDP-1",    mode = "1920x1080@60", position = "0x0",    scale = 1 })
+hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1920x0", scale = 1 })
+```
+
+Liste tes écrans avec `hyprctl monitors`. Sans ce fichier, Hyprland choisit tout seul.
+
+### Clavier QWERTY
+
+1. Dans Réglages › Clavier et souris, choisis la disposition `us` (ou remplace `kb_layout = "fr"` dans `~/.config/epure/hypr.lua`).
+2. Dans `~/.config/hypr/hyprland.lua`, remplace la liste `local azerty = { ... }` par :
+
+```lua
+local azerty = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }
+```
+
+### Fond d'écran
+
+Choisis-le dans Réglages › Apparence. Sinon, les fonds `mountains-jour.png` / `mountains-nuit.png` sont utilisés.
+
+### Applis par défaut
+
+En haut de `~/.config/hypr/hyprland.lua` :
+
+```lua
+local terminal    = "kitty"
+local fileManager = "nautilus"
+```
+
+## 7. Mise à jour
+
+```bash
+cd aube
+git pull
+./install.sh --no-deps
+```
+
+Tes réglages (`~/.config/epure/`) sont conservés.
+
+## 8. Désinstaller / revenir en arrière
+
+Ta config d'avant est dans `~/.config/epure-backup-<date>/`. Pour la remettre :
+
+```bash
+B=~/.config/epure-backup-<date>     # remplace <date>
+cp -r "$B"/. ~/.config/
+```
+
+Pour supprimer le thème :
+
+```bash
+rm -rf ~/.config/quickshell/Epure ~/.config/epure
+rm -f ~/.local/bin/epure-* ~/.local/bin/mac-dpms ~/.local/bin/mac-suspend ~/.local/bin/mac-unminimize ~/.local/bin/mountains-wallpaper.py
+```
+
+## 9. Dépannage
+
+| Problème | Solution |
+|---|---|
+| Pas de barre | Lance `qs -c Epure` dans un terminal et lis l'erreur |
+| Erreur de config Hyprland | Vérifie ta version : `hyprctl version` (≥ 0.56) |
+| Pas de fond d'écran | `epure-theme wall` |
+| Jour / nuit bloqué | `epure-theme sync` |
+| Wi-Fi absent du centre de contrôle | `sudo systemctl enable --now NetworkManager` |
+| Profils d'énergie absents | `sudo systemctl enable --now power-profiles-daemon` |
+| Écran de verrouillage vide | `epure-lock` pour le régénérer |
+| `epure-theme` introuvable | Ajoute `~/.local/bin` à ton `PATH` |
+
+## 10. Contenu du dépôt
 
 ```
-config/quickshell/Epure   le shell (barre, lanceur, notifs, réglages…)
-config/hypr               hyprland.lua, hypridle.conf
-config/epure              réglages par défaut
-config/kitty, starship    terminal et invite
-bin/                      scripts epure-* (thème, verrouillage, snap…)
-wallpapers/               montagnes jour / nuit
+install.sh                 installeur
+config/quickshell/Epure    le shell (barre, lanceur, notifs, réglages…)
+config/hypr                hyprland.lua, hypridle.conf
+config/epure               réglages par défaut
+config/kitty               terminal
+config/starship.toml       invite du terminal
+bin/                       scripts (thème jour/nuit, verrouillage, ancrage…)
+wallpapers/                montagnes jour / nuit
+screenshots/               captures du README
 ```
-
-## Prérequis
-
-- Arch Linux à jour (Hyprland ≥ 0.56 avec config **Lua**, Quickshell ≥ 0.3)
-- Écrans : mets ta config dans `~/.config/hypr/monitors.lua` (optionnel)
