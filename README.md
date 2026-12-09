@@ -14,6 +14,7 @@
 [![Stars](https://img.shields.io/github/stars/aissa59330/aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/aube/stargazers)
 [![Dernier commit](https://img.shields.io/github/last-commit/aissa59330/aube?style=for-the-badge&color=5b6ee1&labelColor=141824&label=mis%20%C3%A0%20jour)](https://github.com/aissa59330/aube/commits/main)
 [![Taille](https://img.shields.io/github/repo-size/aissa59330/aube?style=for-the-badge&color=8ea2ff&labelColor=141824&label=taille)](https://github.com/aissa59330/aube)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-86d3a3?style=for-the-badge&labelColor=141824)](LICENSE)
 
 <br>
 
@@ -282,5 +283,11 @@ screenshots/               captures du README
 <div align="center">
 
 Si Aube te plaît, laisse une ⭐ !
+
+</div>
+
+<div align="center">
+
+Distribué sous licence [MIT](LICENSE) : libre à toi de l'utiliser, le modifier et le partager.
 
 </div>
