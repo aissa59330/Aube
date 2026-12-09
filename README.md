@@ -1,7 +1,46 @@
-# Aube
+<div align="center">
 
-Un bureau calme pour **Arch Linux + Hyprland**, fait avec Quickshell.
-Barre fine flottante, lanceur, centre de contrôle, réglages graphiques et bascule automatique **jour / nuit** (8 h / 19 h).
+# 🌄 Aube
+
+**Un bureau calme qui suit le soleil.**
+*Hyprland · Quickshell · Arch Linux*
+
+<br>
+
+[![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white)](https://archlinux.org)
+[![Hyprland](https://img.shields.io/badge/Hyprland-0.56+-5b6ee1?style=for-the-badge&logo=hyprland&logoColor=white)](https://hypr.land)
+[![Quickshell](https://img.shields.io/badge/Quickshell-0.3+-8ea2ff?style=for-the-badge&logo=qt&logoColor=white)](https://quickshell.org)
+<br>
+[![Stars](https://img.shields.io/github/stars/aissa59330/aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/aube/stargazers)
+[![Dernier commit](https://img.shields.io/github/last-commit/aissa59330/aube?style=for-the-badge&color=5b6ee1&labelColor=141824&label=mis%20%C3%A0%20jour)](https://github.com/aissa59330/aube/commits/main)
+[![Taille](https://img.shields.io/github/repo-size/aissa59330/aube?style=for-the-badge&color=8ea2ff&labelColor=141824&label=taille)](https://github.com/aissa59330/aube)
+
+<br>
+
+![Aube, jour et nuit](screenshots/banniere.png)
+
+[**Installation**](#2-installation) · [**Galerie**](#-galerie) · [**Raccourcis**](#4-raccourcis-clavier) · [**Personnalisation**](#6-personnalisation) · [**Dépannage**](#9-dépannage)
+
+</div>
+
+---
+
+## ✨ Fonctionnalités
+
+- 🌗 **Jour / nuit automatique** : à 8 h et 19 h, tout le bureau change (barre, fond, terminal, applis GTK, verrouillage)
+- 🫧 **Barre fine flottante** avec flou, bureaux, horloge, Wi-Fi, Bluetooth, son et batterie
+- 🔍 **Lanceur** : applis, calculatrice intégrée et recherche de fichiers
+- 📋 **Presse-papiers** avec historique
+- 🎛️ **Centre de contrôle** : Wi-Fi, Bluetooth, ne pas déranger, lumière nocturne, profils d'énergie, son, luminosité
+- ⚙️ **Réglages graphiques** : accent, police, fond, barre, animations, verrouillage, échelle d'écran… sans toucher un fichier
+- 🎨 **6 couleurs d'accent** : Pervenche, Lagon, Sauge, Ambre, Rose, Graphite
+- 🪟 **Ancrage des fenêtres**, vue d'ensemble des bureaux, ALT+TAB
+- 🎯 **Mode concentration** avec rappels de pause
+- 🔒 **Écran de verrouillage** assorti au thème
+- 🔋 **Mode éco** automatique sur batterie
+- 🌀 **Animations à ressort** douces
+
+## 📸 Galerie
 
 | Jour | Nuit |
 |---|---|
@@ -230,3 +269,18 @@ bin/                       scripts (thème jour/nuit, verrouillage, ancrage…)
 wallpapers/                montagnes jour / nuit
 screenshots/               captures du README
 ```
+
+## 🙏 Remerciements
+
+- [Hyprland](https://hypr.land) : le compositeur
+- [Quickshell](https://quickshell.org) : le shell en QML
+- [awww](https://github.com/LGFae/swww) : les transitions de fond d'écran
+- [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) et [Inter](https://rsms.me/inter/) : icônes et police
+
+---
+
+<div align="center">
+
+Si Aube te plaît, laisse une ⭐ !
+
+</div>
