@@ -1,0 +1,6 @@
+#!/bin/sh
+# Ramène la dernière fenêtre réduite (workspace spécial "minimized") sur le bureau courant.
+cur=$(hyprctl -j activeworkspace | jq -r '.id')
+addr=$(hyprctl -j clients | jq -r '[.[] | select(.workspace.name == "special:minimized")] | last | .address // empty')
+[ -n "$addr" ] || exit 0
+hyprctl eval "hl.dispatch(hl.dsp.window.move({ workspace = \"$cur\", window = \"address:$addr\" })); hl.dispatch(hl.dsp.focus({ window = \"address:$addr\" }))"

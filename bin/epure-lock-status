@@ -1,0 +1,12 @@
+#!/bin/sh
+# Ligne d'état de l'écran de verrouillage : batterie et réseau.
+out=""
+for b in /sys/class/power_supply/BAT*; do
+  [ -f "$b/capacity" ] || continue
+  c=$(cat "$b/capacity"); s=$(cat "$b/status")
+  case "$s" in Charging) t="en charge" ;; Full) t="pleine" ;; *) t="" ;; esac
+  out="Batterie $c %${t:+ · $t}"; break
+done
+n=$(nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | grep ':connected:' | grep -v '^loopback' | head -1 | cut -d: -f3-)
+[ -n "$n" ] && out="${out:+$out     }Connecté à $n"
+echo "$out"

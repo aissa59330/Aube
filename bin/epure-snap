@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+# Ancre la fenêtre active sur une zone de l'écran (thème épuré), comme les dispositions d'ancrage de Windows.
+#   epure-snap gauche | droite | haut | bas | hg | hd | bg | bd | centre | plein | tiers-g | tiers-c | tiers-d | mosaique
+#   epure-snap left/right/up/down : raccourcis clavier qui enchaînent intelligemment (moitié → quart…)
+import json, subprocess, sys
+
+def hc(*a):
+    return subprocess.run(["hyprctl", *a], capture_output=True, text=True).stdout
+
+def disp(lua):
+    subprocess.run(["hyprctl", "dispatch", lua], capture_output=True)
+
+win = json.loads(hc("-j", "activewindow") or "{}")
+if len(sys.argv) > 2:  # fenêtre précise : epure-snap <zone> <adresse>
+    win = next((c for c in json.loads(hc("-j", "clients")) if c["address"] == sys.argv[2]), {})
+if not win or not win.get("address"):
+    sys.exit(0)
+mons = json.loads(hc("-j", "monitors"))
+mon = next((m for m in mons if m["id"] == win.get("monitor")), mons[0])
+try:
+    gap = int(str(json.loads(hc("-j", "getoption", "general:gaps_out")).get("custom", "8")).split()[0])
+except Exception:
+    gap = 8
+gi = 3  # demi-espace entre deux fenêtres ancrées
+
+s = mon["scale"]
+W, H = round(mon["width"] / s), round(mon["height"] / s)
+if mon.get("transform", 0) % 2:
+    W, H = H, W
+rl, rt, rr, rb = mon.get("reserved", [0, 0, 0, 0])
+X0, Y0 = mon["x"] + rl + gap, mon["y"] + rt + gap
+AW, AH = W - rl - rr - 2 * gap, H - rt - rb - 2 * gap
+
+zones = {
+    "gauche": (0, 0, .5, 1), "droite": (.5, 0, .5, 1),
+    "haut": (0, 0, 1, .5), "bas": (0, .5, 1, .5),
+    "hg": (0, 0, .5, .5), "hd": (.5, 0, .5, .5), "bg": (0, .5, .5, .5), "bd": (.5, .5, .5, .5),
+    "plein": (0, 0, 1, 1), "centre": (.15, .1, .7, .8),
+    "tiers-g": (0, 0, 1/3, 1), "tiers-c": (1/3, 0, 1/3, 1), "tiers-d": (2/3, 0, 1/3, 1),
+}
+
+def box(z):
+    fx, fy, fw, fh = zones[z]
+    x, y, w, h = X0 + fx * AW, Y0 + fy * AH, fw * AW, fh * AH
+    # espace régulier entre deux zones voisines
+    if fx > 0: x += gi; w -= gi
+    if fx + fw < 0.999: w -= gi
+    if fy > 0: y += gi; h -= gi
+    if fy + fh < 0.999: h -= gi
+    return round(x), round(y), round(w), round(h)
+
+def current():
+    # quelle zone occupe la fenêtre maintenant ? (pour enchaîner au clavier)
+    if not win.get("floating"):
+        return None
+    ax, ay = win["at"]; aw, ah = win["size"]
+    for z in zones:
+        x, y, w, h = box(z)
+        if abs(ax - x) < 12 and abs(ay - y) < 12 and abs(aw - w) < 12 and abs(ah - h) < 12:
+            return z
+    return None
+
+z = sys.argv[1] if len(sys.argv) > 1 else "plein"
+if z in ("left", "right", "up", "down"):
+    cur = current()
+    nxt = {
+        "left":  {"droite": "mosaique", "hd": "hg", "bd": "bg", "haut": "hg", "bas": "bg", "plein": "gauche", "centre": "gauche"},
+        "right": {"gauche": "mosaique", "hg": "hd", "bg": "bd", "haut": "hd", "bas": "bd", "plein": "droite", "centre": "droite"},
+        "up":    {"gauche": "hg", "droite": "hd", "bg": "gauche", "bd": "droite", "bas": "centre", "centre": "plein", "hg": "haut", "hd": "haut"},
+        "down":  {"gauche": "bg", "droite": "bd", "hg": "gauche", "hd": "droite", "plein": "centre", "centre": "mosaique", "haut": "centre", "bg": "bas", "bd": "bas"},
+    }[z]
+    first = {"left": "gauche", "right": "droite", "up": "plein", "down": "centre"}[z]
+    z = nxt.get(cur, first) if cur else first
+
+A = "address:" + win["address"]
+if z == "mosaique":
+    if win.get("floating"):
+        disp(f'hl.dsp.window.float({{ action = "disable", window = "{A}" }})')
+    sys.exit(0)
+if z not in zones:
+    sys.exit("zone inconnue : " + z)
+x, y, w, h = box(z)
+if win.get("fullscreen"):
+    disp(f'hl.dsp.window.fullscreen({{ action = "unset", window = "{A}" }})')
+if not win.get("floating"):
+    disp(f'hl.dsp.window.float({{ action = "enable", window = "{A}" }})')
+disp(f'hl.dsp.window.resize({{ x = {w}, y = {h}, exact = true, window = "{A}" }})')
+disp(f'hl.dsp.window.move({{ x = {x}, y = {y}, exact = true, window = "{A}" }})')

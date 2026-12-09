@@ -1,0 +1,47 @@
+add_newline = true
+palette = "light"
+format = "[╭─](fg:c_user) $username$directory$git_branch$git_status$cmd_duration\n$character"
+
+[palettes.dark]
+c_user = "#7dd3fc"
+c_path = "#c4b5fd"
+c_branch = "#fdba74"
+c_dim = "#8e8e98"
+c_git = "#fcd34d"
+c_ok = "#34c759"
+c_err = "#ff3b30"
+
+[palettes.light]
+c_user = "#0a64d8"
+c_path = "#7c3aed"
+c_branch = "#c2410c"
+c_dim = "#6e6e73"
+c_git = "#b45309"
+c_ok = "#1a8f3c"
+c_err = "#d70015"
+
+[username]
+show_always = true
+format = "[$user]($style) "
+style_user = "bold fg:c_user"
+style_root = "bold fg:c_err"
+
+[directory]
+truncation_length = 3
+format = "[dans](fg:c_dim) [$path]($style) "
+style = "bold fg:c_path"
+
+[git_branch]
+format = "[sur](fg:c_dim) [\ue0a0 $branch](fg:c_branch) "
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]](fg:c_git) )'
+
+[cmd_duration]
+min_time = 2000
+format = "[· $duration](fg:c_dim)"
+
+[character]
+format = "[╰─](fg:c_user)$symbol "
+success_symbol = "[❯](bold fg:c_ok)"
+error_symbol = "[❯](bold fg:c_err)"

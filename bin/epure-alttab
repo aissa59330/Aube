@@ -1,0 +1,4 @@
+#!/bin/sh
+# ALT+TAB : passe à la fenêtre utilisée juste avant (sur tous les bureaux, hors fenêtres réduites).
+addr=$(hyprctl -j clients | jq -r '[.[] | select(.mapped and (.workspace.id > 0) and .focusHistoryID > 0)] | sort_by(.focusHistoryID) | first | .address // empty')
+[ -n "$addr" ] && hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
