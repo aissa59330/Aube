@@ -102,11 +102,15 @@ Column {
                         font.family: Theme.font; font.pixelSize: 11
                     }
                 }
-                Icon {
-                    visible: nrow.modelData.secure
+                // presque tous les réseaux sont protégés : on ne signale que l'exception, un réseau ouvert
+                Row {
+                    visible: !nrow.modelData.secure
                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                    size: 13; color: Theme.dim
-                    d: "M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"
+                    spacing: 4
+                    Icon { anchors.verticalCenter: parent.verticalCenter; size: 12; color: Theme.warn
+                        d: "M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 6.6-1.6" }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Ouvert"; color: Theme.warn
+                        font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium }
                 }
                 MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: Net.wifiClick(nrow.modelData) }

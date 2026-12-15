@@ -36,7 +36,11 @@
 - ⚙️ **Réglages graphiques** : accent, police, fond, barre, animations, verrouillage, échelle d'écran… sans toucher un fichier
 - 🎨 **6 couleurs d'accent** : Pervenche, Lagon, Sauge, Ambre, Rose, Graphite
 - 🪟 **Ancrage des fenêtres**, vue d'ensemble des bureaux, ALT+TAB
-- 🎯 **Mode concentration** avec rappels de pause
+- 🎯 **Mode concentration** avec rappels de pause, heure de fin et résumé de séance
+- 🎬 **Scènes en un clic** : Cours, Jeu, Soir (un second clic remet tout comme avant)
+- ⏱️ **Minuteur** à côté de l'heure (clic droit sur l'heure)
+- 📅 **Emploi du temps** dans la barre : prochain cours, salle, temps restant du cours
+- 🎮 **Carte NVIDIA automatique** pour les applis gourmandes (portables hybrides)
 - 🔒 **Écran de verrouillage** assorti au thème
 - 🔋 **Mode éco** automatique sur batterie
 - 🌀 **Animations à ressort** douces
@@ -178,6 +182,12 @@ Captures enregistrées dans `~/Pictures/Screenshots/`.
 - **Lanceur** : tape le nom d'une appli, un calcul (`12*8`) ou `/` pour chercher un fichier.
 - **Jour / nuit** : automatique à 8 h et 19 h. Dans Réglages › Apparence tu peux forcer *Jour* ou *Nuit*.
   Le changement s'applique à la barre, au fond d'écran, à kitty, aux applis GTK et à l'écran de verrouillage.
+- **Minuteur** : clic droit sur l'heure. Dans la barre, clic milieu = pause, molette = ± 1 min.
+- **Emploi du temps** : colle un lien iCal dans Réglages › Barre et notifications, ou télécharge le `.ics` de ton ENT
+  (`Edt*.ics` dans Téléchargements est repris tout seul).
+  Étudiant UPHF : `bin/epure-edt` le télécharge chaque matin. Identifiant dans `~/.config/epure/edt-user`,
+  mot de passe dans le trousseau (`secret-tool store --label="CAS UPHF" service epure-cas`), puis
+  `systemctl --user enable --now epure-edt.timer`.
 - **Mise en veille** : écran assombri à 4 min 30, verrouillé à 5 min, éteint à 5 min 30, veille à 15 min (sur batterie seulement).
 
 ## 6. Personnalisation

@@ -34,7 +34,7 @@ Singleton {
     readonly property color _win:     dark ? "#141824" : "#fbfaf8"
     readonly property color _win2:    dark ? "#1a1f2e" : "#f1efeb"
     readonly property color _fg:      dark ? "#dfe3f0" : "#1f2433"
-    readonly property color _dim:     dark ? "#7f86a0" : "#7b8091"
+    readonly property color _dim:     dark ? "#8b92ab" : "#5f6475"   // texte secondaire : contraste ≥ 4,5:1 (avant #7b8091 = 3,8:1)
     readonly property color _line:    dark ? "#252b3c" : "#e6e3dd"
     readonly property color _accent:  dark ? Config.accentInfo.night : Config.accentInfo.day
     readonly property color _accent2: dark ? Config.accentInfo.night2 : Config.accentInfo.day2

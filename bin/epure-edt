@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Télécharge l'emploi du temps UPHF (export iCal de vtmob) pour le thème Épuré.
+
+Identifiant : ~/.config/epure/edt-user (une ligne)
+Mot de passe : trousseau du système, jamais en clair :
+    secret-tool store --label="CAS UPHF (Épuré)" service epure-cas
+Lancé chaque jour par le minuteur systemd epure-edt.timer ; à la main : epure-edt
+"""
+import html, http.cookiejar, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+
+SERVICE = "https://vtmob.uphf.fr/esup-vtclient-up4/stylesheets/desktop/welcome.xhtml"
+CAS = "https://cas.uphf.fr/cas/login?service=" + urllib.parse.quote(SERVICE, safe="")
+OUT = os.path.expanduser("~/.cache/epure/edt.ics")
+USER_FILE = os.path.expanduser("~/.config/epure/edt-user")
+
+
+def fail(msg, code=1, notify=True):
+    print("epure-edt : " + msg, file=sys.stderr)
+    if notify:
+        subprocess.run(["notify-send", "-a", "Emploi du temps", "-i", "x-office-calendar",
+                        "Emploi du temps non mis à jour", msg], check=False)
+    sys.exit(code)
+
+
+def main():
+    try:
+        user = open(USER_FILE).read().strip()
+    except OSError:
+        fail("identifiant manquant (" + USER_FILE + ")", 2)
+    pw = subprocess.run(["secret-tool", "lookup", "service", "epure-cas"],
+                        capture_output=True, text=True).stdout.rstrip("\n")
+    if not user or not pw:
+        fail("mot de passe absent du trousseau (secret-tool store … service epure-cas)", 2)
+
+    jar = http.cookiejar.CookieJar()
+    web = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    web.addheaders = [("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) epure-edt")]
+
+    def get(url, data=None):
+        body = urllib.parse.urlencode(data).encode() if data is not None else None
+        with web.open(url, body, timeout=30) as r:
+            return r.geturl(), r.read()
+
+    # 1. page de connexion CAS : jeton « execution »
+    try:
+        _, page = get(CAS)
+    except Exception as e:
+        fail("serveur injoignable (" + type(e).__name__ + ")", 1, notify=False)   # hors ligne : on réessaiera
+    m = re.search(rb'name="execution"\s+value="([^"]+)"', page)
+    if not m:
+        fail("page de connexion CAS inattendue", 4)
+    # 2. connexion : le CAS renvoie vers l'emploi du temps avec un ticket
+    url, page = get("https://cas.uphf.fr/cas/login?service=" + urllib.parse.quote(SERVICE, safe=""), {
+        "username": user, "password": pw, "execution": html.unescape(m.group(1).decode()),
+        "_eventId": "submit", "geolocation": ""})
+    if "cas.uphf.fr" in url:
+        fail("identifiant ou mot de passe refusé par le CAS", 3)
+    # 3. bouton « Export iCal » (formulaire JSF j_id12, lien j_id15)
+    vs = re.search(rb'<form[^>]*id="j_id12"[^>]*action="([^"]+)".*?name="javax\.faces\.ViewState"[^>]*value="([^"]*)"', page, re.S)
+    if not vs:
+        fail("page d'emploi du temps inattendue (le site a peut-être changé)", 4)
+    action = urllib.parse.urljoin(url, html.unescape(vs.group(1).decode()))
+    _, ics = get(action, {"org.apache.myfaces.trinidad.faces.FORM": "j_id12", "_noJavaScript": "false",
+                          "javax.faces.ViewState": html.unescape(vs.group(2).decode()), "j_id12:_idcl": "j_id12:j_id15"})
+    if not ics.startswith(b"BEGIN:VCALENDAR"):
+        fail("l'export iCal n'a pas renvoyé de calendrier", 4)
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT))
+    with os.fdopen(fd, "wb") as f:
+        f.write(ics)
+    os.replace(tmp, OUT)
+    subprocess.run(["qs", "-c", "Epure", "ipc", "call", "edt", "reload"], capture_output=True, check=False)
+    print("epure-edt : %d cours enregistrés" % ics.count(b"BEGIN:VEVENT"))
+
+
+if __name__ == "__main__":
+    main()

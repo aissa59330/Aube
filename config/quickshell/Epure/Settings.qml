@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Bluetooth
+import "settings-index.js" as SIdx
 
 Scope {
     id: root
@@ -56,6 +57,23 @@ Scope {
         { id: "energie",   name: "Batterie et énergie", sub: "Autonomie, profil et extinction",                     tint: "#2f9e6b" },
         { id: "apropos",   name: "À propos",           sub: "Cet ordinateur",                                       tint: "#7b8091" }
     ]
+    // ── recherche ──
+    property string query: ""
+    property int sel: 0
+    readonly property bool searching: query.trim() !== ""
+    readonly property var results: searching ? SIdx.search(query) : []
+    function pageName(id) { for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return pages[i].name; return ""; }
+    // ouvre la page de l'option, puis la fait clignoter et défiler jusqu'à elle
+    function go(i) {
+        var r = results[i];
+        if (!r) return;
+        Ui.page = r.p;
+        Ui.flash = r.t;
+        sq.text = "";
+        keys.forceActiveFocus();
+        flashLater.restart();
+    }
+    Timer { id: flashLater; interval: 120; onTriggered: Ui.flashSeq++ }
     readonly property int pageIdx: { for (var i = 0; i < pages.length; i++) if (pages[i].id === Ui.page) return i; return 0; }
     readonly property var pageInfo: { for (var i = 0; i < pages.length; i++) if (pages[i].id === Ui.page) return pages[i]; return pages[0]; }
 
@@ -153,6 +171,10 @@ Scope {
         function toggle(): void { Ui.toggleSettings(); }
         function open(page: string): void { Ui.openSettings(page); }
         function close(): void { Ui.settings = false; }
+        // qs -c Epure ipc call settings search veille  →  ouvre les Réglages avec cette recherche
+        function search(q: string): void { Ui.openSettings(""); sq.text = q; sq.forceActiveFocus(); }
+        // qs -c Epure ipc call settings find veille  →  va directement à la première option trouvée
+        function find(q: string): void { Ui.openSettings(""); sq.text = q; root.go(0); }
     }
 
     Connections {
@@ -186,7 +208,7 @@ Scope {
 
         Connections {
             target: Ui
-            function onSettingsChanged() { if (Ui.settings) { fadeIn.restart(); keys.forceActiveFocus(); } else fadeOut.restart(); }
+            function onSettingsChanged() { if (Ui.settings) { fadeIn.restart(); keys.forceActiveFocus(); } else { fadeOut.restart(); sq.text = ""; } }
         }
 
         Rectangle {
@@ -218,6 +240,11 @@ Scope {
                 focus: true
                 Keys.onPressed: e => {
                     if (e.key === Qt.Key_Escape) { Ui.settings = false; e.accepted = true; }
+                    // Ctrl+F, ou simplement taper une lettre : on cherche une option
+                    else if (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier)) { sq.forceActiveFocus(); sq.selectAll(); e.accepted = true; }
+                    else if (e.text.length === 1 && e.text.trim() !== "" && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier))) {
+                        sq.forceActiveFocus(); sq.text = e.text; sq.cursorPosition = 1; e.accepted = true;
+                    }
                     else if (e.key === Qt.Key_Down || e.key === Qt.Key_Up) {
                         var i = 0; for (var k = 0; k < root.pages.length; k++) if (root.pages[k].id === Ui.page) i = k;
                         i = (i + (e.key === Qt.Key_Down ? 1 : root.pages.length - 1)) % root.pages.length;
@@ -237,7 +264,8 @@ Scope {
                 Rectangle {
                     id: hl
                     x: 14; width: parent.width - 28; height: 36; radius: 9
-                    y: 18 + 76 + root.pageIdx * 38
+                    y: 18 + 76 + 46 + root.pageIdx * 38     // 46 = champ de recherche
+                    visible: !root.searching
                     color: Theme.dark ? "#262c3f" : "#ffffff"
                     border.width: Theme.dark ? 0 : 1
                     border.color: Theme.line
@@ -282,22 +310,84 @@ Scope {
                     }
                     Item { width: 1; height: 10 }
 
+                    // ── recherche ──
+                    Rectangle {
+                        width: parent.width; height: 36; radius: 10
+                        color: Theme.dark ? "#10131d" : "#ffffff"
+                        border.width: 1; border.color: sq.activeFocus ? Theme.accent : Theme.line
+                        Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; size: 14; color: Theme.dim
+                            d: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M21 21l-5-5" }
+                        TextInput {
+                            id: sq
+                            x: 33; width: parent.width - 60
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.fg; selectionColor: Theme.accent
+                            font.family: Theme.font; font.pixelSize: 13
+                            clip: true
+                            onTextChanged: { root.query = text; root.sel = 0; }
+                            Text { visible: !sq.text; text: "Rechercher un réglage"; color: Theme.dim; font: sq.font }
+                            Keys.onPressed: e => {
+                                if (e.key === Qt.Key_Escape) { if (sq.text) sq.text = ""; else keys.forceActiveFocus(); e.accepted = true; }
+                                else if (e.key === Qt.Key_Down) { root.sel = Math.min(root.results.length - 1, root.sel + 1); e.accepted = true; }
+                                else if (e.key === Qt.Key_Up) { root.sel = Math.max(0, root.sel - 1); e.accepted = true; }
+                                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { root.go(root.sel); e.accepted = true; }
+                            }
+                        }
+                        Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                            visible: !sq.text && !sq.activeFocus; text: "Ctrl F"; color: Theme.dim; opacity: 0.7
+                            font.family: Theme.font; font.pixelSize: 10; font.weight: Font.DemiBold }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onPressed: m => { sq.forceActiveFocus(); m.accepted = false; } }
+                    }
+                    Item { width: 1; height: 6 }
+
+                    // résultats : à la place de la liste des pages pendant la recherche
                     Repeater {
-                        model: root.pages
+                        model: root.searching ? root.results : []
+                        Rectangle {
+                            required property var modelData
+                            required property int index
+                            readonly property bool cur: index === root.sel
+                            width: parent.width; height: 44; radius: 9
+                            color: cur ? (Theme.dark ? "#262c3f" : "#ffffff") : (rma.containsMouse ? Theme.hover : "transparent")
+                            border.width: cur && !Theme.dark ? 1 : 0; border.color: Theme.line
+                            Column {
+                                x: 12; width: parent.width - 24
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text { width: parent.width; elide: Text.ElideRight; text: modelData.t; color: Theme.fg
+                                    font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Medium }
+                                Text { width: parent.width; elide: Text.ElideRight; text: root.pageName(modelData.p); color: Theme.dim
+                                    font.family: Theme.font; font.pixelSize: 11 }
+                            }
+                            MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onEntered: root.sel = index; onClicked: root.go(index) }
+                        }
+                    }
+                    Text {
+                        visible: root.searching && root.results.length === 0
+                        width: parent.width; topPadding: 10; horizontalAlignment: Text.AlignHCenter
+                        text: "Aucun réglage ne correspond"; color: Theme.dim
+                        font.family: Theme.font; font.pixelSize: 12
+                    }
+
+                    Repeater {
+                        model: root.searching ? [] : root.pages
                         Rectangle {
                             required property var modelData
                             readonly property bool cur: Ui.page === modelData.id
                             width: parent.width; height: 36; radius: 9
                             color: !cur && sma.containsMouse ? Theme.hover : "transparent"
                             Behavior on color { ColorAnimation { duration: 120 } }
+                            // icônes sobres : seule la page ouverte prend la couleur d'accent
                             Rectangle {
                                 id: tile
                                 x: 8; width: 24; height: 24; radius: 7
                                 anchors.verticalCenter: parent.verticalCenter
-                                color: parent.modelData.id === "apparence" ? Theme.accent : parent.modelData.tint
+                                color: parent.cur ? Theme.accent : (Theme.dark ? "#262c3f" : "#e6e4df")
+                                Behavior on color { ColorAnimation { duration: Theme.fast } }
                                 scale: parent.cur ? 1.08 : 1
                                 Behavior on scale { NumberAnimation { duration: Theme.ms(260); easing.type: Easing.OutBack; easing.overshoot: 3 } }
-                                Icon { anchors.centerIn: parent; size: 13; color: "#ffffff"; d: root.ic[parent.parent.modelData.id] }
+                                Icon { anchors.centerIn: parent; size: 13; color: parent.parent.cur ? "#ffffff" : Theme.fg; d: root.ic[parent.parent.modelData.id] }
                             }
                             Text {
                                 anchors.left: tile.right; anchors.leftMargin: 10
@@ -353,6 +443,16 @@ Scope {
                     id: flick
                     anchors { top: head.bottom; bottom: parent.bottom; left: parent.left; right: parent.right }
                     contentHeight: loader.height + 40
+                    // une option trouvée par la recherche : on la fait remonter en haut de la vue
+                    Connections {
+                        target: Ui
+                        function onScrollTo(item) {
+                            if (!item) return;
+                            var p = item.mapToItem(flick.contentItem, 0, 0);
+                            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, p.y - 40));
+                        }
+                    }
+                    Behavior on contentY { NumberAnimation { duration: Theme.ms(380); easing.type: Easing.OutCubic } }
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     Loader {
@@ -754,6 +854,42 @@ Scope {
                     Toggle { on: s.barMedia; onToggled: Config.set("barMedia", !s.barMedia) } }
                 SRow { title: "Bureaux toujours affichés"; sub: "Les bureaux occupés au-delà s'ajoutent tout seuls"
                     SSlider { from: 1; to: 10; value: s.barWorkspaces; width: 200; onMoved: v => Config.set("barWorkspaces", v) } }
+            }
+            SCard {
+                title: "Emploi du temps"
+                SRow { title: "Prochain cours dans la barre"; sub: "Heure, matière et salle ; clic = la journée"
+                    Toggle { on: s.barEdt; onToggled: Config.set("barEdt", !s.barEdt) } }
+                SRow { title: "Temps restant du cours"; sub: "Pendant un cours, à côté de l'heure ; un minuteur lancé à la main passe avant"
+                    Toggle { on: s.edtTimer; onToggled: Config.set("edtTimer", !s.edtTimer) } }
+                SRow { title: "Lien iCal"
+                    sub: !s.icalUrl ? (Schedule.hasFile ? "Fichier .ics importé de Téléchargements · jusqu'au " + new Date(Schedule.lastEnd).toLocaleDateString(Qt.locale("fr_FR"), "d MMMM")
+                                                         : "Colle un lien iCal (mise à jour auto), ou télécharge le .ics de l'ENT dans Téléchargements")
+                        : Schedule.loading ? "Mise à jour…"
+                        : Schedule.error ? Schedule.error
+                        : Schedule.events.length + " cours chargés"
+                    Item { width: 1; height: 1 } }
+                Item {
+                    width: parent.width; height: 56
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 10; anchors.topMargin: 2
+                        radius: 9; color: Theme.win2
+                        border.width: ical.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                        TextInput {
+                            id: ical
+                            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
+                            verticalAlignment: TextInput.AlignVCenter
+                            color: Theme.fg; selectionColor: Theme.accent
+                            font.family: Theme.font; font.pixelSize: 12
+                            clip: true
+                            text: s.icalUrl
+                            Keys.onEscapePressed: Ui.settings = false
+                            onAccepted: { Config.set("icalUrl", text.trim()); focus = false; }
+                            onEditingFinished: if (text.trim() !== s.icalUrl) Config.set("icalUrl", text.trim())
+                            Text { visible: !ical.text; anchors.verticalCenter: parent.verticalCenter
+                                text: "https://…/ical ou …/export.ics"; color: Theme.dim; font: ical.font }
+                        }
+                    }
+                }
             }
             SCard {
                 title: "Notifications"

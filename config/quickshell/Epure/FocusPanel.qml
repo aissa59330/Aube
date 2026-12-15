@@ -145,14 +145,14 @@ Column {
         width: parent.width; height: 32
         Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: "Travail"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 12 }
         SSeg { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            itemWidth: 52; current: Config.s.focusWork; onPicked: v => Config.set("focusWork", v)
+            itemWidth: 51; current: Config.s.focusWork;   // 4 × 51 = 3 × 68 : les deux sélecteurs ont la même largeur onPicked: v => Config.set("focusWork", v)
             options: [{ label: "15", value: 15 }, { label: "25", value: 25 }, { label: "45", value: 45 }, { label: "60", value: 60 }] }
     }
     Item {
         width: parent.width; height: 32
         Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: "Pause"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 12 }
         SSeg { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            itemWidth: 52; current: Config.s.focusBreak; onPicked: v => Config.set("focusBreak", v)
+            itemWidth: 68; current: Config.s.focusBreak; onPicked: v => Config.set("focusBreak", v)
             options: [{ label: "5", value: 5 }, { label: "10", value: 10 }, { label: "15", value: 15 }] }
     }
     Text { x: 4; text: "Durées en minutes · notifications masquées pendant le travail"

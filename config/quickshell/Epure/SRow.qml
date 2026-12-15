@@ -23,6 +23,15 @@ Item {
     MouseArea { id: ma; anchors.fill: parent; enabled: r.clickable; hoverEnabled: true
         cursorShape: Qt.PointingHandCursor; onClicked: { press.restart(); r.clicked(); }
         onContainsMouseChanged: if (r.card) { if (containsMouse) r.card.hot = r; else if (r.card.hot === r) r.card.hot = null; } }
+    // trouvée par la recherche des Réglages : la ligne clignote deux fois en couleur d'accent
+    Rectangle { id: flashBg; anchors.fill: parent; color: Theme.soft; opacity: 0 }
+    SequentialAnimation {
+        id: blink
+        loops: 2
+        NumberAnimation { target: flashBg; property: "opacity"; to: 1; duration: Theme.ms(260) }
+        NumberAnimation { target: flashBg; property: "opacity"; to: 0; duration: Theme.ms(420) }
+    }
+    Connections { target: Ui; function onFlashSeqChanged() { if (Ui.flash === r.title) { Ui.scrollTo(r); blink.restart(); } } }
     // retour visuel au clic : le contenu s'enfonce légèrement
     SequentialAnimation {
         id: press

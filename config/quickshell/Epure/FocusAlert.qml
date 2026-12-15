@@ -22,10 +22,17 @@ PanelWindow {
     Connections {
         target: Focus
         function onPhaseChanged() { w.done = false; w.shown = true; hide.restart(); pop.restart(); }
-        function onEnded() { w.done = true; w.shown = true; hide.restart(); pop.restart(); }
-        function onActiveChanged() { if (!Focus.active && !w.done) w.shown = false; }
+        // fin de séance (heure de fin ou arrêt à la main) : résumé, s'il y a eu au moins une minute de travail
+        function onFinished() {
+            if (Focus.lastWork < 60) { w.shown = false; return; }
+            w.done = true; w.shown = true; hide.interval = 9000; hide.restart(); pop.restart();
+        }
+        function onActiveChanged() { if (!Focus.active && !w.done) w.shown = false; if (Focus.active) w.done = false; }
     }
-    Timer { id: hide; interval: 6000; onTriggered: w.shown = false }
+    Timer { id: hide; interval: 6000; onTriggered: { w.shown = false; interval = 6000; } }
+    // « 1 h 32 », « 25 min »
+    function dur(s) { var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); if (m === 60) { h++; m = 0; }
+        return h > 0 ? h + " h" + (m ? " " + (m < 10 ? "0" : "") + m : "") : Math.max(1, m) + " min"; }
 
     Rectangle {
         id: card
@@ -65,10 +72,12 @@ PanelWindow {
             x: 74; width: parent.width - 90
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            Text { text: w.done ? "Séance terminée, bravo !" : Focus.pause ? "C'est l'heure de la pause" : (Focus.rounds === 0 ? "Concentration lancée" : "On s'y remet")
+            Text { text: w.done ? (Focus.lastByTime ? "Séance terminée, bravo !" : "Séance terminée") : Focus.pause ? "C'est l'heure de la pause" : (Focus.rounds === 0 ? "Concentration lancée" : "On s'y remet")
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
             Text { width: parent.width; elide: Text.ElideRight
-                text: w.done ? "Heure de fin atteinte · notifications réactivées"
+                text: w.done ? w.dur(Focus.lastWork) + " de travail"
+                               + (Focus.lastPauses ? " · " + Focus.lastPauses + " pause" + (Focus.lastPauses > 1 ? "s" : "") : "")
+                               + " · " + w.dur(Focus.weekSecs) + " cette semaine"
                     : Focus.pause ? Focus.breakMin + " min pour souffler · notifications réactivées"
                     : Focus.until ? "Jusqu'à " + Focus.until + " · notifications masquées"
                     : Focus.workMin + " min de travail · notifications masquées"

@@ -12,6 +12,10 @@ Singleton {
     // historique des notifications (le plus récent en premier) et compteur de non lues
     property ListModel history: ListModel {}
     property int unread: 0
+    // recherche dans les Réglages : l'option trouvée clignote (flash = son titre) et la page défile jusqu'à elle
+    property string flash: ""
+    property int flashSeq: 0
+    signal scrollTo(var item)
     function forget(nid) {
         for (var i = 0; i < history.count; i++) if (history.get(i).nid === nid) { history.remove(i); break; }
     }

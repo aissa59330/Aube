@@ -25,11 +25,16 @@ Column {
         }
     }
 
+    // trouvée par la recherche des Réglages : le titre de la carte passe en accent un instant
+    property bool flashing: false
+    Timer { id: unflash; interval: 1400; onTriggered: c.flashing = false }
+    Connections { target: Ui; function onFlashSeqChanged() { if (c.title !== "" && Ui.flash === c.title) { Ui.scrollTo(c); c.flashing = true; unflash.restart(); } } }
     Text {
         visible: c.title !== ""
         leftPadding: 4
         text: c.title.toUpperCase()
-        color: Theme.dim
+        color: c.flashing ? Theme.accent : Theme.dim
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
         font.family: Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
         font.letterSpacing: 0.8
     }

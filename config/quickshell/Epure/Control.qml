@@ -51,7 +51,7 @@ Scope {
     Connections {
         target: Ui
         function onPopupChanged() {
-            if (Ui.popup === "cc") { Ui.unread = 0; root.now = Date.now(); stat.running = true; power.ask = false; root.audioOpen = false; Ui.ccPage = ""; root.opened(); }
+            if (Ui.popup === "cc") { Ui.unread = 0; root.now = Date.now(); stat.running = true; power.ask = false; root.audioOpen = false; Ui.ccPage = ""; root.kIdx = -1; root.opened(); }
         }
     }
 
@@ -60,7 +60,11 @@ Scope {
     readonly property string btDev: {
         if (!adapter) return "";
         var v = adapter.devices.values;
-        for (var i = 0; i < v.length; i++) if (v[i].connected) return v[i].name || v[i].deviceName;
+        for (var i = 0; i < v.length; i++) if (v[i].connected) {
+            var n = (v[i].name || v[i].deviceName || "").replace(/\s+(de|d')\s*\S.*$/i, "");
+            // batterie de l'appareil, quand il la donne (beaucoup de casques et souris le font)
+            return n + (v[i].batteryAvailable ? " · " + Math.round(v[i].battery * 100) + " %" : "");
+        }
         return "";
     }
     readonly property var sink: Pipewire.defaultAudioSink
@@ -81,6 +85,21 @@ Scope {
         "balanced": { name: "Équilibré", next: "performance", d: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" },
         "performance": { name: "Performance", next: "power-saver", d: "M13 2L3 14h9l-1 8 10-12h-9z" }
     })
+    // tuile choisie au clavier (-1 = aucune : pas de cadre tant qu'on n'a pas appuyé sur une flèche)
+    property int kIdx: -1
+    function tileAt(i) {
+        for (var c = 0; c < tiles.children.length; c++) { var t = tiles.children[c]; if (t.chevron !== undefined && t.index === i) return t; }
+        return null;
+    }
+    // groupes de notifications : la première (la plus récente) d'une appli est la « tête » du groupe
+    property var openApps: ({})
+    function groupOf(app, idx) {
+        var first = -1, n = 0;
+        for (var i = 0; i < Ui.history.count; i++)
+            if (Ui.history.get(i).app === app) { if (first < 0) first = i; n++; }
+        return { head: first === idx, count: n };
+    }
+    function toggleGroup(app) { var o = Object.assign({}, openApps); o[app] = !o[app]; openApps = o; }
     function ago(t) {
         var s = Math.max(0, (root.now - t) / 1000);
         if (s < 60) return "à l'instant";
@@ -116,6 +135,23 @@ Scope {
             clip: true
             focus: true
             Keys.onEscapePressed: { if (Ui.ccPage !== "") Ui.ccPage = ""; else Ui.popup = ""; }
+            // clavier : flèches pour parcourir les tuiles, Entrée pour activer, Maj+Entrée (ou →, sur une tuile à flèche) pour le détail
+            Keys.onPressed: e => {
+                if (Ui.ccPage !== "") return;
+                var k = root.kIdx;
+                if (e.key === Qt.Key_Right || e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) {
+                    if (k < 0) k = 0;
+                    else if (e.key === Qt.Key_Right || e.key === Qt.Key_Tab) k = Math.min(7, k + 1);
+                    else if (e.key === Qt.Key_Left) k = Math.max(0, k - 1);
+                    else if (e.key === Qt.Key_Down) k = Math.min(7, k + 2);
+                    else k = Math.max(0, k - 2);
+                    root.kIdx = k; e.accepted = true;
+                } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && k >= 0) {
+                    var t = root.tileAt(k);
+                    if (t) { if ((e.modifiers & Qt.ShiftModifier) && t.chevron) t.more(); else t.clicked(); }
+                    e.accepted = true;
+                }
+            }
             Behavior on height { NumberAnimation { duration: Theme.ms(300); easing.type: Easing.OutCubic } }
 
             // le panneau tombe de l'horloge
@@ -176,6 +212,7 @@ Scope {
                     Connections { target: root; function onOpened() { tiles.enter(); } }
 
                     CcTile {
+                        kbd: root.kIdx === index
                         index: 0; title: "Wi-Fi"; chevron: true
                         on: root.wifiOn && root.ssid !== ""
                         sub: !root.wifiOn ? "Désactivé" : (root.ssid || "Non connecté")
@@ -184,14 +221,17 @@ Scope {
                         onMore: Ui.ccPage = "wifi"
                     }
                     CcTile {
+                        kbd: root.kIdx === index
                         index: 1; title: "Bluetooth"; chevron: true
                         on: root.btOn
-                        sub: !root.btOn ? "Désactivé" : (root.btDev || "Activé")
+                        // « AirPods Pro de Aïssa » → « AirPods Pro » : le propriétaire n'apporte rien ici
+                        sub: !root.btOn ? "Désactivé" : (root.btDev ? root.btDev.replace(/\s+(de|d')\s*\S.*$/i, "") : "Activé")
                         icon: "M7 7l10 10-5 5V2l5 5L7 17"
                         onClicked: if (root.adapter) root.adapter.enabled = !root.adapter.enabled
                         onMore: Ui.ccPage = "bt"
                     }
                     CcTile {
+                        kbd: root.kIdx === index
                         index: 2; title: "Ne pas déranger"
                         on: Config.s.dnd
                         sub: Config.s.dnd ? "Activé" : "Désactivé"
@@ -199,42 +239,90 @@ Scope {
                         onClicked: Config.set("dnd", !Config.s.dnd)
                     }
                     CcTile {
-                        index: 3; title: "Lumière nocturne"
+                        kbd: root.kIdx === index
+                        index: 3; title: "Lumière nuit"
                         on: Config.s.nightLight
                         sub: Config.s.nightLight ? Config.s.nightTemp + " K" : "Désactivée"
-                        icon: "M12 3v2M12 19v2M5 5l1.5 1.5M17.5 17.5L19 19M3 12h2M19 12h2M5 19l1.5-1.5M17.5 6.5L19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"
+                        // soleil couchant : filtre chaud (différent du thème jour/nuit)
+                        icon: "M17 18a5 5 0 0 0-10 0M12 9V3M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M15 6l-3-3-3 3"
                         onClicked: Config.set("nightLight", !Config.s.nightLight)
                     }
                     CcTile {
-                        index: 4; title: "Mode " + (Theme.dark ? "nuit" : "jour")
+                        kbd: root.kIdx === index
+                        index: 4; title: "Thème"
                         on: Theme.dark
-                        sub: Config.s.themeMode === "auto" ? "Automatique" : "Manuel"
-                        icon: Theme.dark ? "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" : "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z"
+                        sub: (Theme.dark ? "Nuit" : "Jour") + (Config.s.themeMode === "auto" ? " · auto" : " · manuel")
+                        // cercle mi-plein : bascule jour / nuit
+                        icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M12 7h4.5M12 11h6.8M12 15h6.3M12 19h3.5"
                         onClicked: Quickshell.execDetached(["sh", Quickshell.env("HOME") + "/.local/bin/epure-theme", "toggle"])
                     }
                     CcTile {
+                        kbd: root.kIdx === index
                         index: 5; title: "Énergie"
                         readonly property var p: root.profiles[root.profile] || root.profiles["balanced"]
                         on: root.profile === "performance"
-                        sub: p.name
+                        // on dit pourquoi on est en économie quand c'est le mode éco automatique
+                        sub: Eco.active ? (Eco.forced ? "Éco · forcé" : "Éco auto · batterie basse") : p.name
                         icon: p.d
-                        onClicked: { root.profile = p.next; Quickshell.execDetached(["powerprofilesctl", "set", p.next]); }
+                        // en mode éco auto, un clic en sort (jusqu'au prochain débranchement)
+                        onClicked: { if (Eco.active) { Eco.dismiss(); return; }
+                                     root.profile = p.next; Quickshell.execDetached(["powerprofilesctl", "set", p.next]); }
                     }
                     CcTile {
+                        kbd: root.kIdx === index
                         index: 6; title: Focus.active && Focus.pause ? "Pause" : "Concentration"; chevron: true
                         on: Focus.active
-                        sub: Focus.active ? Focus.fmt(Focus.left) + (Focus.pause ? " · pause" : "") + (Focus.until ? " · fin " + Focus.until : (Focus.pause ? "" : " restantes"))
-                           : (Focus.until ? "Jusqu'à " + Focus.until : Focus.workMin + " min · sans notifs")
+                        sub: Focus.active ? Focus.fmt(Focus.left) + (Focus.until && !Focus.pause ? " · " + Focus.until : "")
+                           : (Focus.until ? "Jusqu'à " + Focus.until : Focus.workMin + " min")
                         onMore: Ui.ccPage = "focus"
                         icon: Focus.active && Focus.pause ? "M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v3M10 2v3M14 2v3"
                             : "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
                         onClicked: Focus.toggle()
                     }
                     CcTile {
+                        kbd: root.kIdx === index
                         index: 7; title: "Ancrer"; chevron: false
                         sub: "Placer la fenêtre"
                         icon: "M3 4h8v16H3zM13 4h8v7h-8zM13 13h8v7h-8z"
                         onClicked: { Ui.popup = ""; Quickshell.execDetached(["qs", "-c", "Epure", "ipc", "call", "snap", "toggle"]); }
+                    }
+                }
+
+                // ── scènes : un clic règle plusieurs choses, un second clic remet comme avant ──
+                Row {
+                    width: parent.width; spacing: 8
+                    Repeater {
+                        model: Scenes.list
+                        Rectangle {
+                            id: scn
+                            required property var modelData
+                            readonly property bool on: Scenes.active === modelData.id
+                            width: (parent.width - 16) / 3; height: 46; radius: 14
+                            color: on ? Theme.soft : (scma.containsMouse ? Qt.darker(Theme.card, Theme.dark ? 0.85 : 1.03) : Theme.card)
+                            border.width: 1; border.color: on ? Theme.accent : Theme.line
+                            Behavior on color { ColorAnimation { duration: Theme.fast } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+                            scale: scma.pressed ? 0.95 : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack; easing.overshoot: 2.6 } }
+                            Row {
+                                x: 10; anchors.verticalCenter: parent.verticalCenter
+                                spacing: 8
+                                Icon { anchors.verticalCenter: parent.verticalCenter; size: 15
+                                    color: scn.on ? Theme.accent : Theme.fg; d: scn.modelData.icon }
+                                Column {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: scn.width - 43
+                                    Text { text: scn.modelData.name; color: scn.on ? Theme.accent : Theme.fg
+                                        font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                    // au survol : ce que la scène change ; active : comment l'annuler
+                                    Text { width: parent.width; elide: Text.ElideRight
+                                        text: scn.on ? (scma.containsMouse ? "Annuler" : "Active") : (scma.containsMouse ? scn.modelData.sub : "Scène")
+                                        color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
+                                }
+                            }
+                            MouseArea { id: scma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: Scenes.toggle(scn.modelData.id) }
+                        }
                     }
                 }
 
@@ -260,7 +348,8 @@ Scope {
                             SSlider {
                                 width: col.width - 28 - 28 - 28
                                 from: 0; to: 100; step: 1; suffix: " %"
-                                value: root.sink && root.sink.audio ? Math.round(root.sink.audio.volume * 100) : 0
+                                value: root.sink && root.sink.audio ? (Math.round(root.sink.audio.volume * 100) || 0) : 0
+                                muted: parent.muted
                                 onMoved: v => { if (root.sink && root.sink.audio) { root.sink.audio.muted = false; root.sink.audio.volume = v / 100; } }
                             }
                             // choix de la sortie / de l'entrée
@@ -378,7 +467,7 @@ Scope {
                         id: hist
                         anchors.fill: parent
                         clip: true
-                        spacing: 6
+                        spacing: 0                     // l'écart est dans chaque carte (les cartes repliées ne prennent aucune place)
                         model: Ui.history
                         boundsBehavior: Flickable.StopAtBounds
                         add: Transition {
@@ -392,7 +481,8 @@ Scope {
                         displaced: Transition {
                             SpringAnimation { property: "y"; spring: Theme.springK; damping: Theme.springSoft; epsilon: 0.3 }
                         }
-                        delegate: Rectangle {
+                        // notifications groupées par appli : on voit la plus récente, avec « +N » pour déplier les autres
+                        delegate: Item {
                             id: hn
                             required property int index
                             required property int nid
@@ -401,6 +491,23 @@ Scope {
                             required property string body
                             required property string img
                             required property real when
+                            readonly property var grp: { Ui.history.count; return root.groupOf(hn.app, hn.index); }
+                            readonly property bool head: grp.head
+                            readonly property bool open: !!root.openApps[hn.app]
+                            readonly property bool shown: head || open
+                            width: hist.width
+                            height: shown ? card.height + (head && grp.count > 1 && !open ? 11 : 6) : 0
+                            visible: height > 0
+                            clip: true
+                            Behavior on height { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutCubic } }
+                            // carte « derrière » : montre qu'il y en a d'autres de la même appli
+                            Rectangle {
+                                visible: hn.head && hn.grp.count > 1 && !hn.open
+                                x: 8; y: card.height - 6; width: card.width - 16; height: 11; radius: 10
+                                color: Theme.card; border.width: 1; border.color: Theme.line
+                            }
+                        Rectangle {
+                            id: card
                             width: hist.width; height: hb.implicitHeight + 20
                             radius: 12
                             color: hm.containsMouse ? Qt.darker(Theme.card, Theme.dark ? 0.85 : 1.03) : Theme.card
@@ -444,10 +551,25 @@ Scope {
                             Icon {
                                 anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10
                                 size: 12; color: Theme.dim
-                                opacity: hm.containsMouse ? 1 : 0
+                                opacity: hm.containsMouse && !(hn.head && hn.grp.count > 1) ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: Theme.fast } }
                                 d: "M6 6l12 12M18 6L6 18"
                             }
+                            // « +N » : déplier / replier les autres notifications de cette appli
+                            Rectangle {
+                                visible: hn.head && hn.grp.count > 1
+                                anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                                height: 20; width: gT.implicitWidth + 14; radius: 10
+                                color: gma.containsMouse ? Theme.accent : Theme.soft
+                                Behavior on color { ColorAnimation { duration: Theme.fast } }
+                                Text { id: gT; anchors.centerIn: parent
+                                    text: hn.open ? "Replier" : "+" + (hn.grp.count - 1)
+                                    color: gma.containsMouse ? "#ffffff" : Theme.accent
+                                    font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Bold }
+                                MouseArea { id: gma; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.toggleGroup(hn.app) }
+                            }
+                        }
                         }
                     }
                 }

@@ -1,0 +1,10 @@
+[Unit]
+Description=Épuré : emploi du temps chaque matin
+
+[Timer]
+OnCalendar=*-*-* 06:30
+OnStartupSec=3min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

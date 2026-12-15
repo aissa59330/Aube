@@ -88,8 +88,8 @@ Variants {
                 Item {
                     id: ws
                     anchors.verticalCenter: parent.verticalCenter
-                    readonly property int slot: 14
-                    width: win.wsCount * slot - 8; height: 6
+                    readonly property int slot: 16
+                    width: win.wsCount * slot - 10; height: 6
                     readonly property real target: (Math.max(1, Math.min(win.activeWs, win.wsCount)) - 1) * slot
                     property real lastT: target
                     property bool goRight: true
@@ -112,7 +112,8 @@ Variants {
                             scale: dm.containsMouse ? 1.35 : (used ? 1 : 0.85)
                             Behavior on opacity { NumberAnimation { duration: Theme.fast } }
                             Behavior on scale { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
-                            MouseArea { id: dm; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true
+                            // zone cliquable : toute la hauteur de la barre et tout l'espace jusqu'au point voisin
+                            MouseArea { id: dm; anchors.centerIn: parent; width: ws.slot; height: win.height; hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor; onClicked: win.goWs(parent.wid) }
                         }
                     }
@@ -160,8 +161,88 @@ Variants {
                 scale: Ui.popup === "cc" || cma.containsMouse ? 1 : 0.85
                 Behavior on opacity { NumberAnimation { duration: Theme.fast } }
                 Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutCubic } }
+                // clic : centre de contrôle ; clic droit : minuteur
                 MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: { Ui.originX = -1; Ui.toggle("cc"); } }
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: m => {
+                        if (m.button === Qt.RightButton) { Ui.originX = clockHit.mapToItem(null, clockHit.width / 2, 0).x + (win.full ? 0 : 14); Ui.toggle("timer"); }
+                        else { Ui.originX = -1; Ui.toggle("cc"); }
+                    } }
+            }
+
+            // ── minuteur : anneau + temps restant, juste à droite de l'heure ──
+            //   clic : menu ; clic milieu : pause ; molette : ± 1 min
+            Item {
+                id: cdPill
+                anchors.left: clockHit.right; anchors.leftMargin: Countdown.shown ? 6 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                height: win.height - 6
+                width: Countdown.shown ? cdRow.implicitWidth + 16 : 0
+                opacity: Countdown.shown ? 1 : 0
+                visible: width > 1
+                clip: true
+                Behavior on width { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.med } }
+                readonly property bool course: Countdown.courseMode
+                readonly property int secs: course ? Countdown.courseLeft : Countdown.left
+                readonly property color tint: course ? (secs <= 300 ? Theme.ok : Theme.accent)
+                    : Countdown.paused ? Theme.barDim : (Countdown.left <= 10 ? Theme.warn : Theme.accent)
+                Rectangle {
+                    anchors.fill: parent; radius: height / 2
+                    color: cdPill.tint
+                    opacity: Ui.popup === "timer" ? 0.24 : (cdma.containsMouse ? 0.22 : 0.14)
+                    Behavior on color { ColorAnimation { duration: Theme.med } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                }
+                Row {
+                    id: cdRow
+                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    Canvas {
+                        id: cdRing
+                        width: 14; height: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        property real p: cdPill.course ? Countdown.courseProgress : Countdown.progress
+                        property color c: cdPill.tint
+                        onPChanged: requestPaint()
+                        onCChanged: requestPaint()
+                        onPaint: {
+                            var g = getContext("2d");
+                            g.reset();
+                            g.lineWidth = 2.2; g.lineCap = "round";
+                            g.strokeStyle = Qt.rgba(c.r, c.g, c.b, 0.25);
+                            g.beginPath(); g.arc(7, 7, 5.5, 0, 2 * Math.PI); g.stroke();
+                            // ce qui reste : l'arc se vide au fil du temps
+                            g.strokeStyle = c;
+                            g.beginPath(); g.arc(7, 7, 5.5, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.max(0.02, 1 - p)); g.stroke();
+                        }
+                    }
+                    // en cours : « fin dans » discret devant le temps
+                    Text {
+                        visible: cdPill.course
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Fin du cours"
+                        color: Theme.barFg; opacity: 0.6
+                        font.family: Theme.font; font.pixelSize: 12
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Countdown.fmt(cdPill.secs)
+                        color: Theme.barFg; opacity: Countdown.paused ? 0.6 : 1
+                        font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+                    }
+                }
+                MouseArea {
+                    id: cdma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    onClicked: m => {
+                        if (m.button === Qt.MiddleButton) { if (!cdPill.course) Countdown.pause(); return; }
+                        // mode cours : la journée ; minuteur : son menu
+                        Ui.originX = cdPill.mapToItem(null, cdPill.width / 2, 0).x + (win.full ? 0 : 14);
+                        Ui.toggle(cdPill.course ? "edt" : "timer");
+                    }
+                    onWheel: w => { if (!cdPill.course) Countdown.add(w.angleDelta.y > 0 ? 60 : -60); }
+                }
             }
             Row {
                 id: clockRow
@@ -183,17 +264,87 @@ Variants {
                     color: Theme.barFg
                 }
                 // pastille : notifications non lues (ou « ne pas déranger »)
+                // « ne pas déranger » : une petite lune (avant : un point gris qu'on confondait avec les notifications)
                 Item {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Ui.unread > 0 || Config.s.dnd ? 7 : 0; height: 7
+                    width: Config.s.dnd ? 13 : 0; height: 13
+                    clip: width < 13
                     Behavior on width { NumberAnimation { duration: Theme.med; easing.type: Easing.OutCubic } }
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 6; height: 6; radius: 3
-                        color: Config.s.dnd ? Theme.barDim : Theme.accent
-                        scale: Ui.unread > 0 || Config.s.dnd ? 1 : 0
+                    Icon {
+                        anchors.centerIn: parent; size: 13; color: Theme.barDim
+                        d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
+                        scale: Config.s.dnd ? 1 : 0
                         Behavior on scale { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: 3 } }
                     }
+                }
+                // notifications non lues : un compteur
+                Item {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Ui.unread > 0 ? badge.width : 0; height: 16
+                    Behavior on width { NumberAnimation { duration: Theme.med; easing.type: Easing.OutCubic } }
+                    Rectangle {
+                        id: badge
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(16, cnt.implicitWidth + 9); height: 16; radius: 8
+                        color: Config.s.dnd ? Theme.barDim : Theme.accent
+                        scale: Ui.unread > 0 ? 1 : 0
+                        Behavior on scale { NumberAnimation { duration: Theme.med; easing.type: Easing.OutBack; easing.overshoot: 3 } }
+                        Text { id: cnt; anchors.centerIn: parent; text: Ui.unread > 9 ? "9+" : Ui.unread
+                            color: "#ffffff"; font.family: Theme.font; font.pixelSize: 10; font.weight: Font.Bold }
+                    }
+                }
+            }
+
+            // ── emploi du temps : cours en cours ou prochain cours de la journée ; clic = la journée ──
+            Item {
+                id: edt
+                anchors.right: focusPill.visible ? focusPill.left : focusPill.right
+                anchors.rightMargin: focusPill.visible ? 6 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                height: win.height - 6
+                readonly property var ev: Schedule.current || Schedule.next
+                readonly property bool show: ev !== null && Config.s.barEdt !== false
+                width: show ? erow.implicitWidth + 16 : 0
+                opacity: show ? 1 : 0
+                visible: width > 1
+                clip: true
+                Behavior on width { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.med } }
+                Rectangle {
+                    anchors.fill: parent; radius: height / 2
+                    color: Ui.popup === "edt" ? Theme.accent : Theme.barFg
+                    opacity: Ui.popup === "edt" ? 0.18 : (ema.containsMouse ? 0.08 : 0)
+                    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                }
+                Row {
+                    id: erow
+                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    Icon { anchors.verticalCenter: parent.verticalCenter; size: 13
+                        color: Schedule.current ? Theme.accent : Theme.barFg
+                        d: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !Schedule.current && edt.ev !== null
+                        text: edt.ev ? Schedule.hm(edt.ev.start) : ""
+                        color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, 150); elide: Text.ElideRight
+                        text: edt.ev ? Schedule.short(edt.ev.title) : ""
+                        color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: text !== ""
+                        text: !edt.ev ? "" : (edt.ev.room ? edt.ev.room.split(",")[0] : "") + (Schedule.current ? (edt.ev.room ? " · " : "") + "→ " + Schedule.hm(edt.ev.end) : "")
+                        color: Theme.barFg; opacity: 0.6; font.family: Theme.font; font.pixelSize: 12
+                    }
+                }
+                MouseArea {
+                    id: ema; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: { Ui.originX = edt.mapToItem(null, edt.width / 2, 0).x + (win.full ? 0 : 14); Ui.toggle("edt"); }
                 }
             }
 
@@ -276,8 +427,16 @@ Variants {
                     id: mrow
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     spacing: 7
+                    // en pause : une note de musique (les trois barres au repos ressemblaient à « … »)
+                    Icon {
+                        visible: !Player.playing
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 12; color: Theme.barDim
+                        d: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"
+                    }
                     // égaliseur : trois barres qui dansent pendant la lecture
                     Row {
+                        visible: Player.playing
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
                         Repeater {

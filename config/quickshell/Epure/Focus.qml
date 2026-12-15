@@ -60,7 +60,34 @@ Singleton {
         var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
         return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (r < 10 ? "0" : "") + r;   // 1:34:57 ou 24:57
     }
+    // ── résumé de séance : temps de travail réel, pauses, total de la semaine ──
+    property int workDone: 0              // secondes travaillées pendant la séance en cours
+    property int pauses: 0
+    property int lastWork: 0              // résumé de la dernière séance terminée
+    property int lastPauses: 0
+    property bool lastByTime: false       // terminée par l'heure de fin (sinon arrêtée à la main)
+    signal finished()                     // séance finie : l'alerte affiche le résumé
+    function dayKey(d) { return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate(); }
+    // temps de travail depuis lundi (journal par jour dans les réglages, on ne garde que 4 semaines)
+    readonly property int weekSecs: {
+        var log = Config.s.focusLog || {}, now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+        var s = 0;
+        for (var k in log) { var p = k.split("-"); if (new Date(+p[0], +p[1] - 1, +p[2]) >= mon) s += log[k]; }
+        return s;
+    }
+    function record(secs) {
+        if (secs < 60) return;
+        var log = Object.assign({}, Config.s.focusLog || {}), key = dayKey(new Date()), limit = new Date(Date.now() - 28 * 86400000);
+        log[key] = (log[key] || 0) + secs;
+        for (var k in log) { var p = k.split("-"); if (new Date(+p[0], +p[1] - 1, +p[2]) < limit) delete log[k]; }
+        Config.set("focusLog", log);
+    }
+    // ajoute le temps de la phase de travail qui se termine
+    function bank() { if (active && !pause && startAt > 0) workDone += Math.max(0, Math.round((Math.min(Date.now(), endAt) - startAt) / 1000)); }
+
     function begin(isPause) {
+        bank();
+        if (isPause) pauses++;
         pause = isPause;
         startAt = Date.now();
         phaseEnd = startAt + (isPause ? breakMin : workMin) * 60000;
@@ -71,15 +98,19 @@ Singleton {
     function start() {
         if (active) return;
         dndBefore = Config.s.dnd;
-        rounds = 0;
+        rounds = 0; workDone = 0; pauses = 0; startAt = 0;
         active = true;
         begin(false);
         phaseChanged();
     }
-    function stop() {
+    function stop(byTime) {
         if (!active) return;
+        bank();
+        lastWork = workDone; lastPauses = pauses; lastByTime = !!byTime;
+        record(workDone);
         active = false; pause = false; left = 0;
         Config.set("dnd", dndBefore);
+        finished();
     }
     function toggle() { if (active) stop(); else start(); }
     function skip() {
@@ -96,7 +127,7 @@ Singleton {
             f.tick();
             if (f.until) {
                 f.untilLeft = Math.max(0, Math.round((f.untilAt - Date.now()) / 1000));
-                if (f.untilLeft <= 0) { f.stop(); f.clearUntil(); f.ended(); return; }
+                if (f.untilLeft <= 0) { f.stop(true); f.clearUntil(); f.ended(); return; }
             }
             if (f.left <= 0) f.skip();
         }

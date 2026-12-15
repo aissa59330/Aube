@@ -11,6 +11,29 @@ Singleton {
     readonly property string view: Ui.popup === "wifi" || Ui.popup === "bt" ? Ui.popup : (Ui.popup === "cc" ? Ui.ccPage : "")
     readonly property bool scanning: scanProc.running
 
+    // ── batterie faible d'un appareil Bluetooth (casque, souris…) : une alerte à 15 %, une seule fois ──
+    property var lowWarned: ({})
+    Timer {
+        interval: 60000; repeat: true; triggeredOnStart: true
+        running: Bluetooth.defaultAdapter !== null
+        onTriggered: {
+            var a = Bluetooth.defaultAdapter;
+            if (!a) return;
+            var v = a.devices.values, w = Object.assign({}, root.lowWarned);
+            for (var i = 0; i < v.length; i++) {
+                var d = v[i];
+                if (!d.connected || !d.batteryAvailable) continue;
+                var name = (d.name || d.deviceName || "Appareil").replace(/\s+(de|d')\s*\S.*$/i, "");
+                if (d.battery <= 0.15 && !w[d.address]) {
+                    w[d.address] = true;
+                    Quickshell.execDetached(["notify-send", "-a", "Bluetooth", "-i", "battery-low",
+                        name + " : batterie faible", Math.round(d.battery * 100) + " % restants, pense à le recharger."]);
+                } else if (d.battery > 0.3) delete w[d.address];
+            }
+            root.lowWarned = w;
+        }
+    }
+
     // ───────────── Wi-Fi ─────────────
     property bool wifiOn: true
     property var nets: []          // { ssid, signal, secure, enterprise, active, saved }

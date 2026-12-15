@@ -1,0 +1,11 @@
+[Unit]
+Description=Épuré : téléchargement de l'emploi du temps UPHF
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/epure-edt
+# hors ligne au démarrage : on réessaie un peu plus tard
+Restart=on-failure
+RestartSec=15min
+RestartPreventExitStatus=2 3 4

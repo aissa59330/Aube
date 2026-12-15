@@ -13,6 +13,15 @@ Rectangle {
     signal clicked()
     signal more()
     width: 172; height: 60; radius: 16
+    // texte sur une tuile active : blanc en mode jour, foncé en mode nuit (l'accent de nuit est clair)
+    readonly property color onFg: Theme.dark ? "#141824" : "#ffffff"
+    property bool kbd: false              // choisie au clavier : un cadre d'accent autour
+    Rectangle {
+        anchors.fill: parent; anchors.margins: -3; radius: parent.radius + 3
+        color: "transparent"; border.width: 2; border.color: Theme.accent
+        opacity: t.kbd ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+    }
 
     color: on ? Theme.accent : (ma.containsMouse ? Qt.darker(Theme.card, Theme.dark ? 0.85 : 1.03) : Theme.card)
     border.width: on ? 0 : 1
@@ -36,12 +45,12 @@ Rectangle {
         id: dot
         x: 12; anchors.verticalCenter: parent.verticalCenter
         width: 34; height: 34; radius: 17
-        color: t.on ? Qt.rgba(1, 1, 1, 0.22) : Theme.soft
+        color: t.on ? Qt.rgba(t.onFg.r, t.onFg.g, t.onFg.b, Theme.dark ? 0.12 : 0.22) : Theme.soft
         Behavior on color { ColorAnimation { duration: Theme.ms(220) } }
         Icon {
             id: ic
             anchors.centerIn: parent; size: 16; d: t.icon
-            color: t.on ? "#ffffff" : Theme.accent
+            color: t.on ? t.onFg : Theme.accent
             Behavior on color { ColorAnimation { duration: Theme.ms(220) } }
         }
     }
@@ -61,15 +70,17 @@ Rectangle {
         Text {
             width: parent.width; elide: Text.ElideRight
             text: t.title
-            color: t.on ? "#ffffff" : Theme.fg
+            color: t.on ? t.onFg : Theme.fg
             font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold
+            // un titre un peu long (« Concentration ») rétrécit légèrement au lieu d'être coupé
+            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11
         }
         Text {
             id: subT
             visible: text !== ""
             width: parent.width; elide: Text.ElideRight
             text: t.sub
-            color: t.on ? Qt.rgba(1, 1, 1, 0.78) : Theme.dim
+            color: t.on ? Qt.rgba(t.onFg.r, t.onFg.g, t.onFg.b, 0.72) : Theme.dim
             font.family: Theme.font; font.pixelSize: 11
             onTextChanged: if (Theme.anim) subIn.restart()
             NumberAnimation { id: subIn; target: subT; property: "opacity"; from: 0; to: 1; duration: Theme.ms(300) }
@@ -87,7 +98,7 @@ Rectangle {
         Behavior on color { ColorAnimation { duration: Theme.fast } }
         Icon {
             anchors.centerIn: parent; size: 13
-            color: t.on ? "#ffffff" : Theme.dim
+            color: t.on ? t.onFg : Theme.dim
             d: "M9 6l6 6-6 6"
             anchors.horizontalCenterOffset: chm.containsMouse ? 2 : 0
             Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: Theme.fast } }

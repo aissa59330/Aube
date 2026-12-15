@@ -14,6 +14,13 @@ Scope {
     property real value: 0
     property bool muted: false
     readonly property var sink: Pipewire.defaultAudioSink
+    // nom court de la sortie : « AirPods Pro », « Haut-parleurs »…
+    readonly property string outName: {
+        if (!sink) return "";
+        var n = sink.nickname || sink.description || "";
+        n = n.replace(/\s+(de|d')\s*\S.*$/i, "").replace(/^.*(Analog|analogique|HD Audio|Speaker).*$/i, "Haut-parleurs");
+        return n;
+    }
     PwObjectTracker { objects: [osd.sink] }
     Timer { interval: 2500; running: true; onTriggered: osd.ready = true }
     Timer { id: hide; interval: 1400; onTriggered: osd.shown = false }
@@ -44,7 +51,7 @@ Scope {
         visible: osd.shown || out.running
         anchors { top: true }
         margins { top: 8 }
-        implicitWidth: 240; implicitHeight: 44
+        implicitWidth: 240; implicitHeight: 56
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
         WlrLayershell.namespace: "epure-osd"
@@ -54,7 +61,9 @@ Scope {
 
         Rectangle {
             id: pill
-            width: 240; height: 40; radius: 20
+            // volume : une ligne de plus avec le nom de la sortie (casque, haut-parleurs…)
+            readonly property bool named: osd.kind === "vol" && osd.outName !== ""
+            width: 240; height: named ? 50 : 40; radius: 20
             color: Theme.win
             border.width: 1; border.color: Theme.line
             transformOrigin: Item.Top
@@ -86,10 +95,17 @@ Scope {
                    : (osd.muted || osd.value < 0.01 ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"
                       : osd.value < 0.5 ? "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6" : "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11")
             }
+            Text {
+                visible: pill.named
+                x: 44; y: 8; width: 140
+                text: osd.outName; elide: Text.ElideRight
+                color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium
+            }
             Rectangle {
                 id: track
                 x: 44; width: 140; height: 6; radius: 3
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: pill.named ? 7 : 0
                 color: Theme.line
                 Rectangle {
                     height: parent.height; radius: 3

@@ -13,8 +13,11 @@ Item {
     signal moved(real v)
     width: 220; height: 24
 
-    readonly property real frac: Math.max(0, Math.min(1, (value - from) / (to - from)))
+    property bool muted: false            // ex. son coupé : le remplissage reste visible, mais en gris
+    // une valeur pas encore prête (NaN) bloquait l'animation pour toujours : on la ramène à 0
+    readonly property real frac: { var f = (value - from) / (to - from); return isFinite(f) ? Math.max(0, Math.min(1, f)) : 0; }
     property real shown: frac
+    onShownChanged: if (!isFinite(shown)) shown = frac
     Behavior on shown { SpringAnimation { spring: Theme.springK * 1.6; damping: 0.34; epsilon: 0.002 } }
     readonly property real tw: width - (showValue ? 48 : 0)
 
@@ -32,7 +35,9 @@ Item {
         color: Theme.dark ? "#2c3247" : "#e3e1dc"
         Rectangle {
             width: 8 + (track.width - 16) * sl.shown; height: parent.height; radius: 2
-            color: Theme.accent
+            color: sl.muted ? Theme.dim : Theme.accent
+            opacity: sl.muted ? 0.55 : 1
+            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         Rectangle {
             id: knob

@@ -57,6 +57,7 @@ cp "$HERE/config/starship.toml" "$CFG/starship.toml"
 [ -f "$CFG/epure/hypr.lua" ] || cp "$HERE/config/epure/hypr.lua" "$CFG/epure/hypr.lua"
 [ -f "$CFG/epure/mode" ]     || echo jour > "$CFG/epure/mode"
 install -m755 "$HERE"/bin/* "$BIN/"
+mkdir -p "$CFG/systemd/user" && cp "$HERE"/config/systemd/user/* "$CFG/systemd/user/"   # emploi du temps UPHF (non activé)
 cp -n "$HERE"/wallpapers/*.png "$WALL/" 2>/dev/null || true
 
 # couleurs kitty, GTK, écran de verrouillage

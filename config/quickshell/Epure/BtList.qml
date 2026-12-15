@@ -108,7 +108,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         width: parent.width; elide: Text.ElideRight
-                        text: (drow.dev ? drow.dev.name : undefined) || (drow.dev ? drow.dev.deviceName : undefined)
+                        text: (drow.dev ? (drow.dev.name || drow.dev.deviceName) : "") || "Appareil sans nom"
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: 13
                         font.weight: (drow.dev ? drow.dev.connected : undefined) ? Font.Bold : Font.Medium
                     }

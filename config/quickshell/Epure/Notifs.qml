@@ -3,11 +3,19 @@
 //   Une fine barre montre le temps restant ; elle se met en pause au survol.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
 
 Scope {
     id: root
+    // qs -c Epure ipc call notifs clearApp "Nom de l'appli"  →  efface l'historique d'une appli
+    IpcHandler {
+        target: "notifs"
+        function clearApp(app: string): void {
+            for (var i = Ui.history.count - 1; i >= 0; i--) if (Ui.history.get(i).app === app) Ui.history.remove(i);
+        }
+    }
     NotificationServer {
         id: server
         keepOnReload: false

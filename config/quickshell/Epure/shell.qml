@@ -13,6 +13,9 @@ ShellRoot {
     Startup {}
     Control {}
     MediaPop {}
+    EdtPop {}
+    TimerPop {}
+    TimerAlert {}
     WsOSD {}
     Overview {}
     ScaleConfirm {}

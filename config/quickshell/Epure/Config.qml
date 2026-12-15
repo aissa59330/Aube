@@ -189,6 +189,8 @@ Singleton {
             property int barWorkspaces: 5
             property bool dnd: false
             property bool barMedia: true
+            property bool barEdt: true             // prochain cours dans la barre
+            property bool edtTimer: true           // pendant un cours : temps restant à côté de l'heure
             property bool wsOsd: true
             property int focusWork: 25
             property int focusBreak: 5
@@ -196,6 +198,8 @@ Singleton {
             property int ecoAt: 20
             property var gpuOn: []            // applis forcées sur la carte NVIDIA (clic droit dans le lanceur)
             property var gpuOff: []           // applis retirées de la NVIDIA
+            property var focusLog: ({})       // temps de concentration par jour (secondes), 4 semaines
+            property string icalUrl: ""         // lien iCal de l'emploi du temps (ENT)
             property var monitorScales: ({})
             // écran
             property bool nightLight: false
