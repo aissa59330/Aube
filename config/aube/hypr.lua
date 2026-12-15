@@ -29,3 +29,16 @@ pcall(function() hl.animation({ leaf = "workspacesIn", enabled = true, speed = 5
 pcall(function() hl.animation({ leaf = "workspacesOut", enabled = true, speed = 5.50, spring = "aubeGlide", style = "slide" }) end)
 c({ input = { kb_layout = "fr", sensitivity = 0.00 } })
 c({ input = { touchpad = { natural_scroll = true, tap_to_click = true } } })
+local rows = {
+  fr = { "ampersand", "eacute", "quotedbl", "apostrophe", "parenleft", "minus", "egrave", "underscore", "ccedilla", "agrave" },
+  be = { "ampersand", "eacute", "quotedbl", "apostrophe", "parenleft", "section", "egrave", "exclam", "ccedilla", "agrave" },
+  num = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" },
+}
+for _, r in pairs(rows) do for _, k in ipairs(r) do
+  pcall(hl.unbind, "SUPER + " .. k); pcall(hl.unbind, "SUPER + SHIFT + " .. k)
+end end
+local row = rows["fr"] or rows.num
+for i = 1, 10 do
+  hl.bind("SUPER + " .. row[i], hl.dsp.focus({ workspace = i }))
+  hl.bind("SUPER + SHIFT + " .. row[i], hl.dsp.window.move({ workspace = i }))
+end

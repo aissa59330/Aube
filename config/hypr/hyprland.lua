@@ -287,14 +287,8 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
--- Bureaux 1 à 10 : SUPER (+SHIFT) + rangée & é " ' ( - è _ ç à
-local azerty = { "ampersand", "eacute", "quotedbl", "apostrophe", "parenleft",
-                 "minus", "egrave", "underscore", "ccedilla", "agrave" }
-for i = 1, 10 do
-    local k = azerty[i]
-    hl.bind(mainMod .. " + " .. k,             hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. k,     hl.dsp.window.move({ workspace = i }))
-end
+-- Bureaux 1 à 10 : SUPER (+SHIFT) + rangée du haut. Les touches dépendent de la disposition du clavier
+-- (AZERTY, QWERTY…) : elles sont écrites dans ~/.config/aube/hypr.lua, chargé à la fin de ce fichier.
 
 -- Example special workspace (scratchpad)
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))

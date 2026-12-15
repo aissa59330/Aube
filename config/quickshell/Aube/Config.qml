@@ -83,7 +83,26 @@ Singleton {
             + "c({ animations = { enabled = " + a.animations + " } })\n"
             + animLua()
             + "c({ input = { kb_layout = \"" + a.kbLayout + "\", sensitivity = " + a.sensitivity.toFixed(2) + " } })\n"
-            + "c({ input = { touchpad = { natural_scroll = " + a.naturalScroll + ", tap_to_click = " + a.tapToClick + " } } })\n";
+            + "c({ input = { touchpad = { natural_scroll = " + a.naturalScroll + ", tap_to_click = " + a.tapToClick + " } } })\n"
+            + wsLua(a.kbLayout);
+    }
+    // Bureaux 1 à 10 : SUPER (+SHIFT) + la rangée du haut, quelle que soit la disposition du clavier
+    //   (AZERTY : & é " ' ( - è _ ç à ; belge : & é " ' ( § è ! ç à ; les autres : 1 … 0).
+    //   On retire d'abord les raccourcis des autres dispositions, pour pouvoir changer de clavier à chaud.
+    function wsLua(layout) {
+        return "local rows = {\n"
+            + "  fr = { \"ampersand\", \"eacute\", \"quotedbl\", \"apostrophe\", \"parenleft\", \"minus\", \"egrave\", \"underscore\", \"ccedilla\", \"agrave\" },\n"
+            + "  be = { \"ampersand\", \"eacute\", \"quotedbl\", \"apostrophe\", \"parenleft\", \"section\", \"egrave\", \"exclam\", \"ccedilla\", \"agrave\" },\n"
+            + "  num = { \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"0\" },\n"
+            + "}\n"
+            + "for _, r in pairs(rows) do for _, k in ipairs(r) do\n"
+            + "  pcall(hl.unbind, \"SUPER + \" .. k); pcall(hl.unbind, \"SUPER + SHIFT + \" .. k)\n"
+            + "end end\n"
+            + "local row = rows[\"" + layout + "\"] or rows.num\n"
+            + "for i = 1, 10 do\n"
+            + "  hl.bind(\"SUPER + \" .. row[i], hl.dsp.focus({ workspace = i }))\n"
+            + "  hl.bind(\"SUPER + SHIFT + \" .. row[i], hl.dsp.window.move({ workspace = i }))\n"
+            + "end\n";
     }
     function borderLua(x) {
         if (!a.borderGlow) return "dark and \"" + rgba(x.night) + "\" or \"" + rgba(x.day) + "\"";
