@@ -14,8 +14,8 @@
 [![Hyprland](https://img.shields.io/badge/Hyprland-0.56+-5b6ee1?style=for-the-badge&logo=hyprland&logoColor=white)](https://hypr.land)
 [![Quickshell](https://img.shields.io/badge/Quickshell-0.3+-8ea2ff?style=for-the-badge&logo=qt&logoColor=white)](https://quickshell.org)
 <br>
-[![Stars](https://img.shields.io/github/stars/aissa59330/aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/aube/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/aissa59330/aube?style=for-the-badge&color=5b6ee1&labelColor=141824)](https://github.com/aissa59330/aube/commits/main)
+[![Stars](https://img.shields.io/github/stars/aissa59330/Aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/Aube/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/aissa59330/Aube?style=for-the-badge&color=5b6ee1&labelColor=141824)](https://github.com/aissa59330/Aube/commits/main)
 [![MIT License](https://img.shields.io/badge/license-MIT-86d3a3?style=for-the-badge&labelColor=141824)](LICENSE)
 
 <br>
@@ -90,8 +90,8 @@ Minimum versions: **Hyprland 0.56** (Lua config) and **Quickshell 0.3**. Both ar
 ## 2. Install
 
 ```bash
-git clone https://github.com/aissa59330/aube.git
-cd aube
+git clone https://github.com/aissa59330/Aube.git
+cd Aube
 ./install.sh
 ```
 
@@ -232,7 +232,7 @@ local fileManager = "nautilus"
 ## 7. Update
 
 ```bash
-cd aube
+cd Aube
 git pull
 ./install.sh --no-deps
 ```
@@ -261,7 +261,7 @@ Use `-y` to skip questions, `--purge-deps` to also offer removing the packages A
 | Empty lock screen | `aube-lock` to rebuild it |
 | `aube-theme` not found | Add `~/.local/bin` to your `PATH` |
 
-Found a bug? [Open an issue](https://github.com/aissa59330/aube/issues/new/choose) with `hyprctl version`, `qs --version` and the output of `qs -c Aube`.
+Found a bug? [Open an issue](https://github.com/aissa59330/Aube/issues/new/choose) with `hyprctl version`, `qs --version` and the output of `qs -c Aube`.
 
 ## 10. What's in the repo
 

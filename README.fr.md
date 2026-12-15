@@ -14,8 +14,8 @@
 [![Hyprland](https://img.shields.io/badge/Hyprland-0.56+-5b6ee1?style=for-the-badge&logo=hyprland&logoColor=white)](https://hypr.land)
 [![Quickshell](https://img.shields.io/badge/Quickshell-0.3+-8ea2ff?style=for-the-badge&logo=qt&logoColor=white)](https://quickshell.org)
 <br>
-[![Stars](https://img.shields.io/github/stars/aissa59330/aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/aube/stargazers)
-[![Dernier commit](https://img.shields.io/github/last-commit/aissa59330/aube?style=for-the-badge&color=5b6ee1&labelColor=141824&label=mis%20%C3%A0%20jour)](https://github.com/aissa59330/aube/commits/main)
+[![Stars](https://img.shields.io/github/stars/aissa59330/Aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/Aube/stargazers)
+[![Dernier commit](https://img.shields.io/github/last-commit/aissa59330/Aube?style=for-the-badge&color=5b6ee1&labelColor=141824&label=mis%20%C3%A0%20jour)](https://github.com/aissa59330/Aube/commits/main)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-86d3a3?style=for-the-badge&labelColor=141824)](LICENSE)
 
 <br>
@@ -90,8 +90,8 @@ Versions minimales : **Hyprland 0.56** (config en Lua) et **Quickshell 0.3**. Le
 ## 2. Installation
 
 ```bash
-git clone https://github.com/aissa59330/aube.git
-cd aube
+git clone https://github.com/aissa59330/Aube.git
+cd Aube
 ./install.sh
 ```
 
@@ -237,7 +237,7 @@ local fileManager = "nautilus"
 ## 7. Mise à jour
 
 ```bash
-cd aube
+cd Aube
 git pull
 ./install.sh --no-deps
 ```
@@ -266,7 +266,7 @@ Le script supprime les fichiers du thème et propose de remettre ta dernière sa
 | Écran de verrouillage vide | `aube-lock` pour le régénérer |
 | `aube-theme` introuvable | Ajoute `~/.local/bin` à ton `PATH` |
 
-Un bug ? [Ouvre une issue](https://github.com/aissa59330/aube/issues/new/choose) avec `hyprctl version`, `qs --version` et la sortie de `qs -c Aube`.
+Un bug ? [Ouvre une issue](https://github.com/aissa59330/Aube/issues/new/choose) avec `hyprctl version`, `qs --version` et la sortie de `qs -c Aube`.
 
 ## 10. Contenu du dépôt
 

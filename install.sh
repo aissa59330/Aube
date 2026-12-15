@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Aube installer for Arch Linux
 #
-#   git clone https://github.com/aissa59330/aube && cd aube && ./install.sh
+#   git clone https://github.com/aissa59330/Aube && cd aube && ./install.sh
 #
 # Options:
 #   --no-deps   do not install packages
