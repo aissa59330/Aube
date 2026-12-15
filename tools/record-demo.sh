@@ -69,7 +69,7 @@ kill -INT "$rec_pid"; wait "$rec_pid" 2>/dev/null || true; rec_pid=""
 echo "Making the GIF…"
 F="fps=15,scale=1280:-1:flags=lanczos"
 ffmpeg -loglevel error -y -i "$TMP/raw.mp4" -vf "$F,palettegen=stats_mode=diff" "$TMP/pal.png"
-ffmpeg -loglevel error -y -i "$TMP/raw.mp4" -i "$TMP/pal.png" -lavfi "$F[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5" "$OUT"
+ffmpeg -loglevel error -y -i "$TMP/raw.mp4" -i "$TMP/pal.png" -lavfi "${F}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5" "$OUT"
 size=$(( $(stat -c %s "$OUT") / 1024 ))
 echo "Saved $OUT (${size} KB)"
 [ "$size" -lt 8192 ] || echo "Over 8 MB: lower fps or scale in this script."
