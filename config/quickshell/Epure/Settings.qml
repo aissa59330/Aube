@@ -861,32 +861,146 @@ Scope {
                     Toggle { on: s.barEdt; onToggled: Config.set("barEdt", !s.barEdt) } }
                 SRow { title: "Temps restant du cours"; sub: "Pendant un cours, à côté de l'heure ; un minuteur lancé à la main passe avant"
                     Toggle { on: s.edtTimer; onToggled: Config.set("edtTimer", !s.edtTimer) } }
-                SRow { title: "Lien iCal"
-                    sub: !s.icalUrl ? (Schedule.hasFile ? "Fichier .ics importé de Téléchargements · jusqu'au " + new Date(Schedule.lastEnd).toLocaleDateString(Qt.locale("fr_FR"), "d MMMM")
-                                                         : "Colle un lien iCal (mise à jour auto), ou télécharge le .ics de l'ENT dans Téléchargements")
-                        : Schedule.loading ? "Mise à jour…"
-                        : Schedule.error ? Schedule.error
-                        : Schedule.events.length + " cours chargés"
-                    Item { width: 1; height: 1 } }
+                // ── d'où vient l'emploi du temps ──
                 Item {
-                    width: parent.width; height: 56
-                    Rectangle {
-                        anchors.fill: parent; anchors.margins: 10; anchors.topMargin: 2
-                        radius: 9; color: Theme.win2
-                        border.width: ical.activeFocus ? 1.5 : 0; border.color: Theme.accent
-                        TextInput {
-                            id: ical
-                            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
-                            verticalAlignment: TextInput.AlignVCenter
-                            color: Theme.fg; selectionColor: Theme.accent
-                            font.family: Theme.font; font.pixelSize: 12
-                            clip: true
-                            text: s.icalUrl
-                            Keys.onEscapePressed: Ui.settings = false
-                            onAccepted: { Config.set("icalUrl", text.trim()); focus = false; }
-                            onEditingFinished: if (text.trim() !== s.icalUrl) Config.set("icalUrl", text.trim())
-                            Text { visible: !ical.text; anchors.verticalCenter: parent.verticalCenter
-                                text: "https://…/ical ou …/export.ics"; color: Theme.dim; font: ical.font }
+                    width: parent.width; height: 74
+                    Row {
+                        x: 12; y: 6; spacing: 8
+                        Repeater {
+                            model: [{ id: "uphf", name: "UPHF", sub: "Connexion à l'ENT" },
+                                    { id: "ical", name: "Lien iCal", sub: "Lien ou fichier .ics" }]
+                            Rectangle {
+                                id: srcCard
+                                required property var modelData
+                                readonly property bool on: Schedule.source === modelData.id
+                                width: (parent.parent.width - 32) / 2; height: 60; radius: 12
+                                color: on ? Theme.soft : (srcMa.containsMouse ? Theme.hover : Theme.win2)
+                                border.width: on ? 1.5 : 1; border.color: on ? Theme.accent : Theme.line
+                                Behavior on color { ColorAnimation { duration: Theme.fast } }
+                                Row {
+                                    x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 10
+                                    // pastille : sigle UPHF, ou icône calendrier
+                                    Rectangle {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 40; height: 40; radius: 10
+                                        color: srcCard.modelData.id === "uphf" ? "#1d3f78" : Theme.accent
+                                        Text { visible: srcCard.modelData.id === "uphf"; anchors.centerIn: parent; text: "UPHF"
+                                            color: "#ffffff"; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Black; font.letterSpacing: 0.5 }
+                                        Rectangle { visible: srcCard.modelData.id === "uphf"; anchors.bottom: parent.bottom; anchors.bottomMargin: 7
+                                            anchors.horizontalCenter: parent.horizontalCenter; width: 22; height: 2; radius: 1; color: "#3fc1c9" }
+                                        Icon { visible: srcCard.modelData.id !== "uphf"; anchors.centerIn: parent; size: 18; color: "#ffffff"
+                                            d: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" }
+                                    }
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        Text { text: srcCard.modelData.name; color: srcCard.on ? Theme.accent : Theme.fg
+                                            font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
+                                        Text { text: srcCard.modelData.sub; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+                                    }
+                                }
+                                MouseArea { id: srcMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: Config.set("edtSource", srcCard.modelData.id) }
+                            }
+                        }
+                    }
+                }
+
+                // ── UPHF : identifiant, mot de passe (trousseau), mise à jour ──
+                Column {
+                    visible: Schedule.source === "uphf"
+                    width: parent.width
+                    Repeater {
+                        model: [{ k: "user", label: "Identifiant", hint: "prenom.nom" },
+                                { k: "pw", label: "Mot de passe", hint: "" }]
+                        Item {
+                            id: credRow
+                            required property var modelData
+                            readonly property bool isPw: modelData.k === "pw"
+                            width: parent.width; height: 48
+                            Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: credRow.modelData.label
+                                color: Theme.fg; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Medium }
+                            Rectangle {
+                                anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
+                                width: 240; height: 34; radius: 9; color: Theme.win2
+                                border.width: credIn.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                                TextInput {
+                                    id: credIn
+                                    anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 30
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    color: Theme.fg; selectionColor: Theme.accent
+                                    font.family: Theme.font; font.pixelSize: 12
+                                    clip: true
+                                    echoMode: credRow.isPw ? TextInput.Password : TextInput.Normal
+                                    text: credRow.isPw ? "" : Schedule.uphfUser
+                                    Keys.onEscapePressed: Ui.settings = false
+                                    function save() {
+                                        if (credRow.isPw) { if (text) { Schedule.setPassword(text); text = ""; } }
+                                        else if (text.trim() !== Schedule.uphfUser) Schedule.setUser(text);
+                                    }
+                                    onAccepted: { save(); focus = false; }
+                                    onEditingFinished: if (!credRow.isPw) save()
+                                    Text { visible: !credIn.text; anchors.verticalCenter: parent.verticalCenter
+                                        text: credRow.isPw ? (Schedule.uphfHasPw ? "Enregistré · Entrée pour changer" : "Puis Entrée") : credRow.modelData.hint
+                                        color: Theme.dim; font: credIn.font }
+                                }
+                                // mot de passe rangé : une coche
+                                Icon { visible: credRow.isPw && Schedule.uphfHasPw && !credIn.text
+                                    anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                    size: 14; color: Theme.ok; d: "M5 12l5 5L20 7" }
+                            }
+                        }
+                    }
+                    Text {
+                        x: 16; width: parent.width - 32; wrapMode: Text.WordWrap
+                        text: "Le mot de passe est rangé chiffré dans le trousseau du système : il n'est jamais écrit dans un fichier ni affiché."
+                        color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
+                    }
+                    Item { width: 1; height: 6 }
+                    SRow { title: "Mettre à jour chaque matin"; sub: "À 6 h 30, ou au démarrage si le PC était éteint"
+                        Toggle { on: Schedule.uphfDaily; onToggled: Schedule.setDaily(!Schedule.uphfDaily) } }
+                    SRow {
+                        title: "Mettre à jour maintenant"
+                        sub: Schedule.syncing ? "Connexion à l'ENT…"
+                            : Schedule.syncMsg ? Schedule.syncMsg
+                            : Schedule.events.length ? Schedule.events.length + " cours chargés" : "Aucun emploi du temps pour l'instant"
+                        SButton { text: Schedule.syncing ? "…" : "Mettre à jour"
+                            enabled: !Schedule.syncing && Schedule.uphfUser !== "" && Schedule.uphfHasPw
+                            opacity: enabled ? 1 : 0.5
+                            onClicked: Schedule.sync() }
+                    }
+                }
+
+                // ── lien iCal ou fichier .ics ──
+                Column {
+                    visible: Schedule.source === "ical"
+                    width: parent.width
+                    SRow { title: "Lien iCal"
+                        sub: !s.icalUrl ? (Schedule.hasFile ? "Fichier .ics importé de Téléchargements · jusqu'au " + new Date(Schedule.lastEnd).toLocaleDateString(Qt.locale("fr_FR"), "d MMMM")
+                                                             : "Colle un lien iCal (mise à jour auto), ou télécharge le .ics de l'ENT dans Téléchargements")
+                            : Schedule.loading ? "Mise à jour…"
+                            : Schedule.error ? Schedule.error
+                            : Schedule.events.length + " cours chargés"
+                        Item { width: 1; height: 1 } }
+                    Item {
+                        width: parent.width; height: 56
+                        Rectangle {
+                            anchors.fill: parent; anchors.margins: 10; anchors.topMargin: 2
+                            radius: 9; color: Theme.win2
+                            border.width: ical.activeFocus ? 1.5 : 0; border.color: Theme.accent
+                            TextInput {
+                                id: ical
+                                anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
+                                verticalAlignment: TextInput.AlignVCenter
+                                color: Theme.fg; selectionColor: Theme.accent
+                                font.family: Theme.font; font.pixelSize: 12
+                                clip: true
+                                text: s.icalUrl
+                                Keys.onEscapePressed: Ui.settings = false
+                                onAccepted: { Config.set("icalUrl", text.trim()); focus = false; }
+                                onEditingFinished: if (text.trim() !== s.icalUrl) Config.set("icalUrl", text.trim())
+                                Text { visible: !ical.text; anchors.verticalCenter: parent.verticalCenter
+                                    text: "https://…/ical ou …/export.ics"; color: Theme.dim; font: ical.font }
+                            }
                         }
                     }
                 }

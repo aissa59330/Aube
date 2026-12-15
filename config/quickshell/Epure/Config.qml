@@ -199,6 +199,7 @@ Singleton {
             property var gpuOn: []            // applis forcées sur la carte NVIDIA (clic droit dans le lanceur)
             property var gpuOff: []           // applis retirées de la NVIDIA
             property var focusLog: ({})       // temps de concentration par jour (secondes), 4 semaines
+            property string edtSource: "ical"      // emploi du temps : "ical" (lien / fichier) ou "uphf" (ENT)
             property string icalUrl: ""         // lien iCal de l'emploi du temps (ENT)
             property var monitorScales: ({})
             // écran

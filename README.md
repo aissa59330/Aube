@@ -185,9 +185,9 @@ Captures enregistrées dans `~/Pictures/Screenshots/`.
 - **Minuteur** : clic droit sur l'heure. Dans la barre, clic milieu = pause, molette = ± 1 min.
 - **Emploi du temps** : colle un lien iCal dans Réglages › Barre et notifications, ou télécharge le `.ics` de ton ENT
   (`Edt*.ics` dans Téléchargements est repris tout seul).
-  Étudiant UPHF : `bin/epure-edt` le télécharge chaque matin. Identifiant dans `~/.config/epure/edt-user`,
-  mot de passe dans le trousseau (`secret-tool store --label="CAS UPHF" service epure-cas`), puis
-  `systemctl --user enable --now epure-edt.timer`.
+  Étudiant UPHF : choisis « UPHF » dans la même page, entre ton identifiant et ton mot de passe ENT.
+  Le mot de passe est rangé chiffré dans le trousseau du système (jamais dans un fichier) ;
+  l'emploi du temps se met à jour chaque matin.
 - **Mise en veille** : écran assombri à 4 min 30, verrouillé à 5 min, éteint à 5 min 30, veille à 15 min (sur batterie seulement).
 
 ## 6. Personnalisation

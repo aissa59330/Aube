@@ -118,7 +118,9 @@ Singleton {
 
     function load() { reader.running = true; }
     // avec un lien : téléchargement ; sans lien : on prend le plus récent Edt*.ics de Téléchargements s'il est plus neuf
+    // source UPHF : c'est epure-edt qui télécharge (chaque matin ou bouton « Mettre à jour ») ; ici on relit le cache
     function refresh() {
+        if (source === "uphf") { load(); return; }
         if (fetch.running) return;
         fetch.command = ["sh", "-c", 'mkdir -p "$(dirname "$2")"; '
             + 'if [ -n "$1" ]; then curl -sfL --max-time 25 "$1" -o "$2.tmp" && grep -q BEGIN:VCALENDAR "$2.tmp" && mv "$2.tmp" "$2"; exit $?; fi; '
@@ -136,8 +138,71 @@ Singleton {
         command: ["sh", "-c", 'cat "$1" 2>/dev/null', "edt", s.cache]
         stdout: StdioCollector { onStreamFinished: { s.events = s.parse(text); s.hasFile = text.indexOf("BEGIN:VCALENDAR") >= 0; } }
     }
+    // ── source : « ical » (lien ou fichier .ics) ou « uphf » (connexion à l'ENT, identifiants dans le trousseau) ──
+    readonly property string source: Config.s.edtSource || "ical"
+    readonly property string bin: Quickshell.env("HOME") + "/.local/bin/epure-edt"
+    property string uphfUser: ""          // identifiant (~/.config/epure/edt-user)
+    property bool uphfHasPw: false        // un mot de passe est rangé dans le trousseau (sa valeur n'est jamais lue ici)
+    property bool uphfDaily: false        // minuteur systemd epure-edt.timer activé
+    property string syncMsg: ""           // résultat de la dernière mise à jour
+    property bool syncOk: true
+    readonly property bool syncing: syncProc.running
+    function checkUphf() { uphfState.running = true; }
+    Process {
+        id: uphfState
+        command: ["sh", "-c", 'cat "$HOME/.config/epure/edt-user" 2>/dev/null | head -1; echo "|"; '
+            + 'secret-tool lookup service epure-cas >/dev/null 2>&1 && echo pw || echo nopw; '
+            + 'systemctl --user is-enabled epure-edt.timer 2>/dev/null']
+        stdout: StdioCollector { onStreamFinished: {
+            var p = text.split("|");
+            s.uphfUser = p[0].trim();
+            var r = (p[1] || "").trim().split("\n");
+            s.uphfHasPw = r[0] === "pw";
+            s.uphfDaily = (r[1] || "") === "enabled";
+        } }
+    }
+    function setUser(u) {
+        u = u.trim();
+        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.config/epure" && printf "%s\n" "$1" > "$HOME/.config/epure/edt-user" && chmod 600 "$HOME/.config/epure/edt-user"', "edt", u]);
+        uphfUser = u;
+    }
+    // le mot de passe passe par l'entrée standard de secret-tool : jamais en argument, jamais dans un fichier
+    property string pendingPw: ""
+    function setPassword(pw) {
+        if (!pw) return;
+        pendingPw = pw;
+        pwStore.running = true;
+    }
+    Process {
+        id: pwStore
+        command: ["secret-tool", "store", "--label=CAS UPHF (Épuré)", "service", "epure-cas"]
+        stdinEnabled: true
+        onStarted: { write(s.pendingPw); s.pendingPw = ""; stdinEnabled = false; }
+        onExited: code => { stdinEnabled = true; s.checkUphf(); if (code === 0 && s.uphfUser) s.sync(); }
+    }
+    function forgetPassword() { Quickshell.execDetached(["secret-tool", "clear", "service", "epure-cas"]); uphfHasPw = false; }
+    function sync() { if (!syncProc.running) { syncMsg = ""; syncProc.running = true; } }
+    Process {
+        id: syncProc
+        command: [s.bin]
+        stdout: StdioCollector { id: syncOut }
+        stderr: StdioCollector { id: syncErr }
+        onExited: code => {
+            s.syncOk = code === 0;
+            var m = (code === 0 ? syncOut.text : syncErr.text).trim().replace(/^epure-edt : /, "");
+            s.syncMsg = m ? m.charAt(0).toUpperCase() + m.slice(1) : (code === 0 ? "À jour" : "Échec");
+            s.updated = Date.now();
+            s.load();
+        }
+    }
+    function setDaily(on) {
+        Quickshell.execDetached(["systemctl", "--user", on ? "enable" : "disable", "--now", "epure-edt.timer"]);
+        uphfDaily = on;
+    }
+    onSourceChanged: { checkUphf(); refresh(); }
+
     onUrlChanged: refresh()
-    Component.onCompleted: { load(); refresh(); }
+    Component.onCompleted: { load(); refresh(); checkUphf(); }
     // l'heure avance toutes les 30 s ; le lien est relu toutes les 30 min, Téléchargements toutes les 2 min
     Timer { interval: 30000; repeat: true; running: true; onTriggered: s.now = Date.now() }
     Timer { interval: s.url ? 1800000 : 120000; repeat: true; running: true; onTriggered: s.refresh() }
@@ -147,6 +212,8 @@ Singleton {
         function url(u: string): void { Config.set("icalUrl", u); }
         function refresh(): void { s.refresh(); }
         function reload(): void { s.load(); }
+        function source(v: string): void { Config.set("edtSource", v); }
+        function sync(): void { s.sync(); }
         function next(): string { return s.current ? "en cours : " + s.current.title + " " + s.current.room : s.next ? s.hm(s.next.start) + " " + s.next.title + " " + s.next.room : "(rien)"; }
     }
 }
