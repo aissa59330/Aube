@@ -189,7 +189,7 @@ Scope {
                         onTextChanged: { root.query = text; list.currentIndex = 0; }
                         Text {
                             visible: !input.text
-                            text: root.mode === "clip" ? "Rechercher dans le presse-papiers" : "Appli, calcul (12*8), ou / pour un fichier"
+                            text: root.mode === "clip" ? Tr.s("Rechercher dans le presse-papiers") : Tr.s("Appli, calcul (12*8), ou / pour un fichier")
                             color: Theme.dim
                             font: input.font
                         }
@@ -327,9 +327,9 @@ Scope {
                     visible: list.count === 0
                     width: parent.width; height: 40
                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: root.mode === "clip" ? "Le presse-papiers est vide"
-                        : root.fileMode ? (root.query.length > 1 ? (fileProc.running || fileTimer.running ? "Recherche…" : "Aucun fichier trouvé") : "Aucun fichier récent")
-                        : "Aucune appli ne correspond"
+                    text: root.mode === "clip" ? Tr.s("Le presse-papiers est vide")
+                        : root.fileMode ? (root.query.length > 1 ? (fileProc.running || fileTimer.running ? Tr.s("Recherche…") : Tr.s("Aucun fichier trouvé")) : Tr.s("Aucun fichier récent"))
+                        : Tr.s("Aucune appli ne correspond")
                     color: Theme.dim
                     font.family: Theme.font; font.pixelSize: 13
                 }

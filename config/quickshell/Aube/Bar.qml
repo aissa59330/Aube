@@ -221,7 +221,7 @@ Variants {
                     Text {
                         visible: cdPill.course
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Fin du cours"
+                        text: Tr.s("Fin du cours")
                         color: Theme.barFg; opacity: 0.6
                         font.family: Theme.font; font.pixelSize: 12
                     }
@@ -253,7 +253,7 @@ Variants {
                 Text {
                     visible: Config.s.barDate
                     anchors.verticalCenter: parent.verticalCenter
-                    text: clock.date.toLocaleDateString(Qt.locale("fr_FR"), "ddd d MMM")
+                    text: clock.date.toLocaleDateString(Tr.locale, "ddd d MMM")
                     color: Theme.barDim
                     font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
                 }
@@ -391,7 +391,7 @@ Variants {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: (Focus.pause ? "Pause " : "") + Focus.fmt(Focus.left)
+                        text: (Focus.pause ? Tr.s("Pause ") : "") + Focus.fmt(Focus.left)
                         color: Theme.barFg
                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
                     }

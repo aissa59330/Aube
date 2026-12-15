@@ -44,8 +44,8 @@ Singleton {
                 + "[ \"$p\" != power-saver ] && printf %s \"$p\" > \"$1\"; powerprofilesctl set power-saver", "sh", saved]);
             Quickshell.execDetached(["hyprctl", "eval",
                 "hl.config({ decoration = { blur = { enabled = false }, shadow = { enabled = false } }, animations = { enabled = false } })"]);
-            Quickshell.execDetached(["notify-send", "-a", "Énergie", "-i", "battery-caution",
-                "Mode éco activé", "Batterie à " + Math.round(pct * 100) + " % : flou, ombres et animations coupés jusqu'au branchement."]);
+            Quickshell.execDetached(["notify-send", "-a", Tr.s("Énergie"), "-i", "battery-caution",
+                Tr.s("Mode éco activé"), Tr.s("Batterie à ") + Math.round(pct * 100) + Tr.s(" % : flou, ombres et animations coupés jusqu'au branchement.")]);
         } else restore();
     }
     // remet le profil d'avant (s'il y en a un de gardé) et les effets choisis dans les réglages

@@ -18,7 +18,7 @@ Scope {
     readonly property string outName: {
         if (!sink) return "";
         var n = sink.nickname || sink.description || "";
-        n = n.replace(/\s+(de|d')\s*\S.*$/i, "").replace(/^.*(Analog|analogique|HD Audio|Speaker).*$/i, "Haut-parleurs");
+        n = n.replace(/\s+(de|d')\s*\S.*$/i, "").replace(/^.*(Analog|analogique|HD Audio|Speaker).*$/i, Tr.s("Haut-parleurs"));
         return n;
     }
     PwObjectTracker { objects: [osd.sink] }

@@ -45,30 +45,30 @@ Scope {
     })
 
     readonly property var pages: [
-        { id: "apparence", name: "Apparence",          sub: "Mode jour / nuit, couleur d'accent et fond d'écran", tint: "#c46fb0" },
-        { id: "fenetres",  name: "Fenêtres",           sub: "Espacements, coins, bordure et effets",                tint: "#5b6ee1" },
-        { id: "animations", name: "Animations",        sub: "Vitesse et style des transitions",                     tint: "#7a5be1" },
-        { id: "barre",     name: "Barre et notifications", sub: "Ce qu'affiche la barre du haut",                 tint: "#1f8a9e" },
-        { id: "son",       name: "Son",                sub: "Sorties, entrées et volume",                           tint: "#d9545b" },
-        { id: "ecran",     name: "Écran",              sub: "Luminosité, veilleuse et affichage",                   tint: "#d08a2e" },
-        { id: "verrouillage", name: "Verrouillage",    sub: "Écran de verrouillage et mise en veille",              tint: "#c4508a" },
-        { id: "reseau",    name: "Wi-Fi et Bluetooth", sub: "Connexions sans fil",                                  tint: "#3b82d6" },
-        { id: "clavier",   name: "Clavier et souris",  sub: "Disposition, pavé tactile et pointeur",                tint: "#4b5263" },
-        { id: "energie",   name: "Batterie et énergie", sub: "Autonomie, profil et extinction",                     tint: "#2f9e6b" },
-        { id: "apropos",   name: "À propos",           sub: "Cet ordinateur",                                       tint: "#7b8091" }
+        { id: "apparence", name: Tr.s("Apparence"),          sub: Tr.s("Mode jour / nuit, couleur d'accent et fond d'écran"), tint: "#c46fb0" },
+        { id: "fenetres",  name: Tr.s("Fenêtres"),           sub: Tr.s("Espacements, coins, bordure et effets"),                tint: "#5b6ee1" },
+        { id: "animations", name: Tr.s("Animations"),        sub: Tr.s("Vitesse et style des transitions"),                     tint: "#7a5be1" },
+        { id: "barre",     name: Tr.s("Barre et notifications"), sub: Tr.s("Ce qu'affiche la barre du haut"),                 tint: "#1f8a9e" },
+        { id: "son",       name: Tr.s("Son"),                sub: Tr.s("Sorties, entrées et volume"),                           tint: "#d9545b" },
+        { id: "ecran",     name: Tr.s("Écran"),              sub: Tr.s("Luminosité, veilleuse et affichage"),                   tint: "#d08a2e" },
+        { id: "verrouillage", name: Tr.s("Verrouillage"),    sub: Tr.s("Écran de verrouillage et mise en veille"),              tint: "#c4508a" },
+        { id: "reseau",    name: Tr.s("Wi-Fi et Bluetooth"), sub: Tr.s("Connexions sans fil"),                                  tint: "#3b82d6" },
+        { id: "clavier",   name: Tr.s("Clavier et souris"),  sub: Tr.s("Disposition, pavé tactile et pointeur"),                tint: "#4b5263" },
+        { id: "energie",   name: Tr.s("Batterie et énergie"), sub: Tr.s("Autonomie, profil et extinction"),                     tint: "#2f9e6b" },
+        { id: "apropos",   name: Tr.s("À propos"),           sub: Tr.s("Cet ordinateur"),                                       tint: "#7b8091" }
     ]
     // ── recherche ──
     property string query: ""
     property int sel: 0
     readonly property bool searching: query.trim() !== ""
-    readonly property var results: searching ? SIdx.search(query) : []
+    readonly property var results: searching ? SIdx.search(query, Tr.s) : []
     function pageName(id) { for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return pages[i].name; return ""; }
     // ouvre la page de l'option, puis la fait clignoter et défiler jusqu'à elle
     function go(i) {
         var r = results[i];
         if (!r) return;
         Ui.page = r.p;
-        Ui.flash = r.t;
+        Ui.flash = Tr.s(r.t);
         sq.text = "";
         keys.forceActiveFocus();
         flashLater.restart();
@@ -304,7 +304,7 @@ Scope {
                             spacing: 1
                             Text { width: parent.width; elide: Text.ElideRight; text: Quickshell.env("USER") || ""; color: Theme.fg
                                 font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-                            Text { width: parent.width; elide: Text.ElideRight; text: (root.info.host || "") + " · Arch Linux"; color: Theme.dim
+                            Text { width: parent.width; elide: Text.ElideRight; text: (root.info.host || "") + Tr.s(" · Arch Linux"); color: Theme.dim
                                 font.family: Theme.font; font.pixelSize: 12 }
                         }
                     }
@@ -326,7 +326,7 @@ Scope {
                             font.family: Theme.font; font.pixelSize: 13
                             clip: true
                             onTextChanged: { root.query = text; root.sel = 0; }
-                            Text { visible: !sq.text; text: "Rechercher un réglage"; color: Theme.dim; font: sq.font }
+                            Text { visible: !sq.text; text: Tr.s("Rechercher un réglage"); color: Theme.dim; font: sq.font }
                             Keys.onPressed: e => {
                                 if (e.key === Qt.Key_Escape) { if (sq.text) sq.text = ""; else keys.forceActiveFocus(); e.accepted = true; }
                                 else if (e.key === Qt.Key_Down) { root.sel = Math.min(root.results.length - 1, root.sel + 1); e.accepted = true; }
@@ -335,7 +335,7 @@ Scope {
                             }
                         }
                         Text { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-                            visible: !sq.text && !sq.activeFocus; text: "Ctrl F"; color: Theme.dim; opacity: 0.7
+                            visible: !sq.text && !sq.activeFocus; text: Tr.s("Ctrl F"); color: Theme.dim; opacity: 0.7
                             font.family: Theme.font; font.pixelSize: 10; font.weight: Font.DemiBold }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onPressed: m => { sq.forceActiveFocus(); m.accepted = false; } }
                     }
@@ -354,7 +354,7 @@ Scope {
                             Column {
                                 x: 12; width: parent.width - 24
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { width: parent.width; elide: Text.ElideRight; text: modelData.t; color: Theme.fg
+                                Text { width: parent.width; elide: Text.ElideRight; text: Tr.s(modelData.t); color: Theme.fg
                                     font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Medium }
                                 Text { width: parent.width; elide: Text.ElideRight; text: root.pageName(modelData.p); color: Theme.dim
                                     font.family: Theme.font; font.pixelSize: 11 }
@@ -366,7 +366,7 @@ Scope {
                     Text {
                         visible: root.searching && root.results.length === 0
                         width: parent.width; topPadding: 10; horizontalAlignment: Text.AlignHCenter
-                        text: "Aucun réglage ne correspond"; color: Theme.dim
+                        text: Tr.s("Aucun réglage ne correspond"); color: Theme.dim
                         font.family: Theme.font; font.pixelSize: 12
                     }
 
@@ -406,7 +406,7 @@ Scope {
                 Text {
                     anchors.bottom: parent.bottom; anchors.bottomMargin: 16
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Échap pour fermer · ↑ ↓ pour naviguer"
+                    text: Tr.s("Échap pour fermer · ↑ ↓ pour naviguer")
                     color: Theme.dim; opacity: 0.8
                     font.family: Theme.font; font.pixelSize: 11
                 }
@@ -510,15 +510,15 @@ Scope {
             spacing: 24
 
             SCard {
-                title: "Mode"
-                note: s.themeMode === "auto" ? "Le bureau passe en mode nuit à 19 h et revient en mode jour à 8 h." : "Le mode reste fixe. SUPER+MAJ+T bascule aussi entre jour et nuit."
+                title: Tr.s("Mode")
+                note: s.themeMode === "auto" ? Tr.s("Le bureau passe en mode nuit à 19 h et revient en mode jour à 8 h.") : Tr.s("Le mode reste fixe. SUPER+MAJ+T bascule aussi entre jour et nuit.")
                 Item {
                     width: parent.width; height: 150
                     Row {
                         anchors.centerIn: parent
                         spacing: 18
                         Repeater {
-                            model: [{ v: "auto", l: "Automatique" }, { v: "jour", l: "Jour" }, { v: "nuit", l: "Nuit" }]
+                            model: [{ v: "auto", l: Tr.s("Automatique") }, { v: "jour", l: Tr.s("Jour") }, { v: "nuit", l: Tr.s("Nuit") }]
                             Column {
                                 required property var modelData
                                 readonly property bool cur: s.themeMode === modelData.v
@@ -567,8 +567,14 @@ Scope {
             }
 
             SCard {
-                title: "Couleur d'accent"
-                note: "Utilisée par la barre, la bordure de la fenêtre active, les interrupteurs et les menus."
+                title: Tr.s("Langue")
+                SRow { title: Tr.s("Langue de l'interface"); sub: Tr.s("Celle du système par défaut")
+                    SSeg { itemWidth: 76; current: s.lang || "auto"; onPicked: v => Config.set("lang", v)
+                        options: [{ label: "Auto", value: "auto" }, { label: "Français", value: "fr" }, { label: "English", value: "en" }] } }
+            }
+            SCard {
+                title: Tr.s("Couleur d'accent")
+                note: Tr.s("Utilisée par la barre, la bordure de la fenêtre active, les interrupteurs et les menus.")
                 Item {
                     width: parent.width; height: 92
                     Row {
@@ -600,7 +606,7 @@ Scope {
                                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                         onClicked: Config.set("accent", modelData.id) }
                                 }
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name
+                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: Tr.s(modelData.name)
                                     color: parent.cur ? Theme.fg : Theme.dim
                                     font.family: Theme.font; font.pixelSize: 12; font.weight: parent.cur ? Font.DemiBold : Font.Normal }
                             }
@@ -610,13 +616,13 @@ Scope {
             }
 
             SCard {
-                title: "Police"
+                title: Tr.s("Police")
                 Item {
                     width: parent.width; height: 104
                     Row {
                         anchors.centerIn: parent; spacing: 14
                         Repeater {
-                            model: [{ f: "Inter", l: "Inter" }, { f: "Noto Sans", l: "Noto Sans" }, { f: "JetBrains Mono", l: "JetBrains Mono" }]
+                            model: [{ f: Tr.s("Inter"), l: Tr.s("Inter") }, { f: Tr.s("Noto Sans"), l: Tr.s("Noto Sans") }, { f: Tr.s("JetBrains Mono"), l: Tr.s("JetBrains Mono") }]
                             Rectangle {
                                 required property var modelData
                                 readonly property bool cur: s.font === modelData.f
@@ -638,8 +644,8 @@ Scope {
             }
 
             SCard {
-                title: "Fond d'écran"
-                note: "Ajoutez vos images (PNG, JPG, WebP) dans le dossier Images › Wallpapers pour les voir ici."
+                title: Tr.s("Fond d'écran")
+                note: Tr.s("Ajoutez vos images (PNG, JPG, WebP) dans le dossier Images › Wallpapers pour les voir ici.")
                 Item {
                     id: wg
                     width: parent.width
@@ -686,7 +692,7 @@ Scope {
                                     width: wg.tw
                                     elide: Text.ElideMiddle
                                     horizontalAlignment: Text.AlignHCenter
-                                    text: modelData === "" ? "Montagnes · jour et nuit" : modelData.split("/").pop().replace(/\.[^.]+$/, "")
+                                    text: modelData === "" ? Tr.s("Montagnes · jour et nuit") : modelData.split("/").pop().replace(/\.[^.]+$/, "")
                                     color: parent.cur ? Theme.fg : Theme.dim
                                     font.family: Theme.font; font.pixelSize: 12; font.weight: parent.cur ? Font.DemiBold : Font.Normal
                                 }
@@ -695,7 +701,7 @@ Scope {
                     }
                 }
                 SRow {
-                    title: "Ouvrir le dossier des fonds d'écran"
+                    title: Tr.s("Ouvrir le dossier des fonds d'écran")
                     icon: root.ic.folder
                     clickable: true
                     onClicked: Quickshell.execDetached(["xdg-open", root.home + "/Pictures/Wallpapers"])
@@ -755,35 +761,35 @@ Scope {
             }
 
             SCard {
-                title: "Disposition"
-                SRow { title: "Espace entre les fenêtres"; sub: "Marge intérieure"
+                title: Tr.s("Disposition")
+                SRow { title: Tr.s("Espace entre les fenêtres"); sub: Tr.s("Marge intérieure")
                     SSlider { from: 0; to: 24; value: s.gapsIn; suffix: " px"; onMoved: v => Config.set("gapsIn", v) } }
-                SRow { title: "Marge autour de l'écran"; sub: "Espace entre les fenêtres et les bords"
+                SRow { title: Tr.s("Marge autour de l'écran"); sub: Tr.s("Espace entre les fenêtres et les bords")
                     SSlider { from: 0; to: 40; value: s.gapsOut; suffix: " px"; onMoved: v => Config.set("gapsOut", v) } }
-                SRow { title: "Arrondi des coins"
+                SRow { title: Tr.s("Arrondi des coins")
                     SSlider { from: 0; to: 24; value: s.rounding; suffix: " px"; onMoved: v => Config.set("rounding", v) } }
-                SRow { title: "Bordure de la fenêtre active"; sub: "Dans la couleur d'accent"
+                SRow { title: Tr.s("Bordure de la fenêtre active"); sub: Tr.s("Dans la couleur d'accent")
                     SSlider { from: 0; to: 4; value: s.border; suffix: " px"; onMoved: v => Config.set("border", v) } }
-                SRow { title: "Opacité des fenêtres inactives"
+                SRow { title: Tr.s("Opacité des fenêtres inactives")
                     SSlider { from: 60; to: 100; step: 5; value: Math.round(s.inactiveOpacity * 100); suffix: " %"
                         onMoved: v => Config.set("inactiveOpacity", v / 100) } }
             }
 
             SCard {
-                title: "Effets"
-                SRow { title: "Flou derrière la barre et les menus"; sub: "Effet verre dépoli"
+                title: Tr.s("Effets")
+                SRow { title: Tr.s("Flou derrière la barre et les menus"); sub: Tr.s("Effet verre dépoli")
                     Toggle { on: s.blur; onToggled: Config.set("blur", !s.blur) } }
-                SRow { title: "Ombres portées"
+                SRow { title: Tr.s("Ombres portées")
                     Toggle { on: s.shadow; onToggled: Config.set("shadow", !s.shadow) } }
-                SRow { title: "Atténuer les fenêtres inactives"; sub: "Assombrit doucement celles qui n'ont pas le focus"
+                SRow { title: Tr.s("Atténuer les fenêtres inactives"); sub: Tr.s("Assombrit doucement celles qui n'ont pas le focus")
                     Toggle { on: s.dimInactive; onToggled: Config.set("dimInactive", !s.dimInactive) } }
-                SRow { title: "Bordure lumineuse"; sub: "Dégradé d'accent qui tourne lentement autour de la fenêtre active"
+                SRow { title: Tr.s("Bordure lumineuse"); sub: Tr.s("Dégradé d'accent qui tourne lentement autour de la fenêtre active")
                     Toggle { on: s.borderGlow; onToggled: Config.set("borderGlow", !s.borderGlow) } }
             }
 
             Row {
                 anchors.right: parent.right
-                SButton { text: "Valeurs par défaut"; icon: root.ic.restart
+                SButton { text: Tr.s("Valeurs par défaut"); icon: root.ic.restart
                     onClicked: { Config.set("gapsIn", 6); Config.set("gapsOut", 14); Config.set("rounding", 14); Config.set("border", 2);
                                  Config.set("inactiveOpacity", 1); Config.set("blur", true); Config.set("shadow", true); } }
             }
@@ -796,13 +802,13 @@ Scope {
         Column {
             spacing: 24
             SCard {
-                title: "Style de la barre"
+                title: Tr.s("Style de la barre")
                 Item {
                     width: parent.width; height: 118
                     Row {
                         anchors.centerIn: parent; spacing: 18
                         Repeater {
-                            model: [{ v: "flottante", l: "Flottante" }, { v: "pleine", l: "Pleine largeur" }]
+                            model: [{ v: "flottante", l: Tr.s("Flottante") }, { v: "pleine", l: Tr.s("Pleine largeur") }]
                             Column {
                                 required property var modelData
                                 readonly property bool cur: s.barStyle === modelData.v
@@ -832,34 +838,34 @@ Scope {
                         }
                     }
                 }
-                SRow { title: "Hauteur"
+                SRow { title: Tr.s("Hauteur")
                     SSeg { itemWidth: 84; current: s.barHeight; onPicked: v => Config.set("barHeight", v)
-                        options: [{ label: "Fine", value: 26 }, { label: "Normale", value: 30 }, { label: "Haute", value: 36 }] } }
-                SRow { title: "Opacité du fond"; sub: "Plus bas = plus transparent"
+                        options: [{ label: Tr.s("Fine"), value: 26 }, { label: Tr.s("Normale"), value: 30 }, { label: Tr.s("Haute"), value: 36 }] } }
+                SRow { title: Tr.s("Opacité du fond"); sub: "Plus bas = plus transparent"
                     SSlider { from: 20; to: 100; step: 5; suffix: " %"; value: Math.round(s.barOpacity * 100)
                         onMoved: v => Config.set("barOpacity", v / 100) } }
             }
 
             SCard {
-                title: "Barre du haut"
-                SRow { title: "Afficher la date"; sub: "À côté de l'heure"
+                title: Tr.s("Barre du haut")
+                SRow { title: Tr.s("Afficher la date"); sub: Tr.s("À côté de l'heure")
                     Toggle { on: s.barDate; onToggled: Config.set("barDate", !s.barDate) } }
-                SRow { title: "Afficher les secondes"
+                SRow { title: Tr.s("Afficher les secondes")
                     Toggle { on: s.barSeconds; onToggled: Config.set("barSeconds", !s.barSeconds) } }
-                SRow { title: "Pourcentage de batterie"
+                SRow { title: Tr.s("Pourcentage de batterie")
                     Toggle { on: s.barPercent; onToggled: Config.set("barPercent", !s.barPercent) } }
-                SRow { title: "Nom de l'application active"
+                SRow { title: Tr.s("Nom de l'application active")
                     Toggle { on: s.barApp; onToggled: Config.set("barApp", !s.barApp) } }
-                SRow { title: "Musique en cours"; sub: "Titre et égaliseur ; clic = mini-lecteur, clic milieu = lecture/pause"
+                SRow { title: Tr.s("Musique en cours"); sub: "Titre et égaliseur ; clic = mini-lecteur, clic milieu = lecture/pause"
                     Toggle { on: s.barMedia; onToggled: Config.set("barMedia", !s.barMedia) } }
-                SRow { title: "Bureaux toujours affichés"; sub: "Les bureaux occupés au-delà s'ajoutent tout seuls"
+                SRow { title: Tr.s("Bureaux toujours affichés"); sub: Tr.s("Les bureaux occupés au-delà s'ajoutent tout seuls")
                     SSlider { from: 1; to: 10; value: s.barWorkspaces; width: 200; onMoved: v => Config.set("barWorkspaces", v) } }
             }
             SCard {
-                title: "Emploi du temps"
-                SRow { title: "Prochain cours dans la barre"; sub: "Heure, matière et salle ; clic = la journée"
+                title: Tr.s("Emploi du temps")
+                SRow { title: Tr.s("Prochain cours dans la barre"); sub: "Heure, matière et salle ; clic = la journée"
                     Toggle { on: s.barEdt; onToggled: Config.set("barEdt", !s.barEdt) } }
-                SRow { title: "Temps restant du cours"; sub: "Pendant un cours, à côté de l'heure ; un minuteur lancé à la main passe avant"
+                SRow { title: Tr.s("Temps restant du cours"); sub: "Pendant un cours, à côté de l'heure ; un minuteur lancé à la main passe avant"
                     Toggle { on: s.edtTimer; onToggled: Config.set("edtTimer", !s.edtTimer) } }
                 // ── d'où vient l'emploi du temps ──
                 Item {
@@ -867,8 +873,8 @@ Scope {
                     Row {
                         x: 12; y: 6; spacing: 8
                         Repeater {
-                            model: [{ id: "uphf", name: "UPHF", sub: "Connexion à l'ENT" },
-                                    { id: "ical", name: "Lien iCal", sub: "Lien ou fichier .ics" }]
+                            model: [{ id: "uphf", name: "UPHF", sub: Tr.s("Connexion à l'ENT") },
+                                    { id: "ical", name: Tr.s("Lien iCal"), sub: "Lien ou fichier .ics" }]
                             Rectangle {
                                 id: srcCard
                                 required property var modelData
@@ -910,8 +916,8 @@ Scope {
                     visible: Schedule.source === "uphf"
                     width: parent.width
                     Repeater {
-                        model: [{ k: "user", label: "Identifiant", hint: "prenom.nom" },
-                                { k: "pw", label: "Mot de passe", hint: "" }]
+                        model: [{ k: "user", label: Tr.s("Identifiant"), hint: "prenom.nom" },
+                                { k: "pw", label: Tr.s("Mot de passe"), hint: "" }]
                         Item {
                             id: credRow
                             required property var modelData
@@ -940,7 +946,7 @@ Scope {
                                     onAccepted: { save(); focus = false; }
                                     onEditingFinished: if (!credRow.isPw) save()
                                     Text { visible: !credIn.text; anchors.verticalCenter: parent.verticalCenter
-                                        text: credRow.isPw ? (Schedule.uphfHasPw ? "Enregistré · Entrée pour changer" : "Puis Entrée") : credRow.modelData.hint
+                                        text: credRow.isPw ? (Schedule.uphfHasPw ? Tr.s("Enregistré · Entrée pour changer") : Tr.s("Puis Entrée")) : credRow.modelData.hint
                                         color: Theme.dim; font: credIn.font }
                                 }
                                 // mot de passe rangé : une coche
@@ -952,18 +958,18 @@ Scope {
                     }
                     Text {
                         x: 16; width: parent.width - 32; wrapMode: Text.WordWrap
-                        text: "Le mot de passe est rangé chiffré dans le trousseau du système : il n'est jamais écrit dans un fichier ni affiché."
+                        text: Tr.s("Le mot de passe est rangé chiffré dans le trousseau du système : il n'est jamais écrit dans un fichier ni affiché.")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
                     }
                     Item { width: 1; height: 6 }
-                    SRow { title: "Mettre à jour chaque matin"; sub: "À 6 h 30, ou au démarrage si le PC était éteint"
+                    SRow { title: Tr.s("Mettre à jour chaque matin"); sub: Tr.s("À 6 h 30, ou au démarrage si le PC était éteint")
                         Toggle { on: Schedule.uphfDaily; onToggled: Schedule.setDaily(!Schedule.uphfDaily) } }
                     SRow {
-                        title: "Mettre à jour maintenant"
-                        sub: Schedule.syncing ? "Connexion à l'ENT…"
+                        title: Tr.s("Mettre à jour maintenant")
+                        sub: Schedule.syncing ? Tr.s("Connexion à l'ENT…")
                             : Schedule.syncMsg ? Schedule.syncMsg
-                            : Schedule.events.length ? Schedule.events.length + " cours chargés" : "Aucun emploi du temps pour l'instant"
-                        SButton { text: Schedule.syncing ? "…" : "Mettre à jour"
+                            : Schedule.events.length ? Schedule.events.length + Tr.s(" cours chargés") : Tr.s("Aucun emploi du temps pour l'instant")
+                        SButton { text: Schedule.syncing ? "…" : Tr.s("Mettre à jour")
                             enabled: !Schedule.syncing && Schedule.uphfUser !== "" && Schedule.uphfHasPw
                             opacity: enabled ? 1 : 0.5
                             onClicked: Schedule.sync() }
@@ -974,12 +980,12 @@ Scope {
                 Column {
                     visible: Schedule.source === "ical"
                     width: parent.width
-                    SRow { title: "Lien iCal"
-                        sub: !s.icalUrl ? (Schedule.hasFile ? "Fichier .ics importé de Téléchargements · jusqu'au " + new Date(Schedule.lastEnd).toLocaleDateString(Qt.locale("fr_FR"), "d MMMM")
+                    SRow { title: Tr.s("Lien iCal")
+                        sub: !s.icalUrl ? (Schedule.hasFile ? "Fichier .ics importé de Téléchargements · jusqu'au " + new Date(Schedule.lastEnd).toLocaleDateString(Tr.locale, "d MMMM")
                                                              : "Colle un lien iCal (mise à jour auto), ou télécharge le .ics de l'ENT dans Téléchargements")
-                            : Schedule.loading ? "Mise à jour…"
+                            : Schedule.loading ? Tr.s("Mise à jour…")
                             : Schedule.error ? Schedule.error
-                            : Schedule.events.length + " cours chargés"
+                            : Schedule.events.length + Tr.s(" cours chargés")
                         Item { width: 1; height: 1 } }
                     Item {
                         width: parent.width; height: 56
@@ -1006,12 +1012,12 @@ Scope {
                 }
             }
             SCard {
-                title: "Notifications"
-                SRow { title: "Ne pas déranger"; sub: s.dnd ? "Les notifications sont masquées" : "Les notifications s'affichent en haut à droite"
+                title: Tr.s("Notifications")
+                SRow { title: Tr.s("Ne pas déranger"); sub: s.dnd ? Tr.s("Les notifications sont masquées") : Tr.s("Les notifications s'affichent en haut à droite")
                     icon: root.ic.bell; iconColor: s.dnd ? Theme.warn : Theme.accent
                     Toggle { on: s.dnd; onToggled: Config.set("dnd", !s.dnd) } }
-                SRow { title: "Envoyer une notification de test"; clickable: true
-                    onClicked: Quickshell.execDetached(["notify-send", "-a", "Réglages", "Notification de test", "Voici à quoi ressemblent vos notifications."])
+                SRow { title: Tr.s("Envoyer une notification de test"); clickable: true
+                    onClicked: Quickshell.execDetached(["notify-send", "-a", Tr.s("Réglages"), Tr.s("Notification de test"), Tr.s("Voici à quoi ressemblent vos notifications.")])
                     Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
             }
         }
@@ -1032,21 +1038,21 @@ Scope {
             function label(n) { return n.description || n.nickname || n.name; }
 
             SCard {
-                title: "Concentration"
-                SRow { title: "Durée de travail"; sub: "Notifications masquées pendant ce temps"
+                title: Tr.s("Concentration")
+                SRow { title: Tr.s("Durée de travail"); sub: Tr.s("Notifications masquées pendant ce temps")
                     SSeg { itemWidth: 64; current: s.focusWork; onPicked: v => Config.set("focusWork", v)
                         options: [{ label: "15 min", value: 15 }, { label: "25 min", value: 25 }, { label: "45 min", value: 45 }, { label: "60 min", value: 60 }] } }
-                SRow { title: "Durée de la pause"
+                SRow { title: Tr.s("Durée de la pause")
                     SSeg { itemWidth: 64; current: s.focusBreak; onPicked: v => Config.set("focusBreak", v)
                         options: [{ label: "5 min", value: 5 }, { label: "10 min", value: 10 }, { label: "15 min", value: 15 }] } }
-                SRow { title: Focus.active ? "En cours : " + Focus.fmt(Focus.left) + (Focus.pause ? " de pause" : " de travail") : "Lancer une séance"
-                    sub: "Aussi depuis le centre de contrôle ou SUPER + O · heure de fin : flèche de la tuile Concentration"
+                SRow { title: Focus.active ? Tr.s("En cours : ") + Focus.fmt(Focus.left) + (Focus.pause ? Tr.s(" de pause") : Tr.s(" de travail")) : Tr.s("Lancer une séance")
+                    sub: Tr.s("Aussi depuis le centre de contrôle ou SUPER + O · heure de fin : flèche de la tuile Concentration")
                     Toggle { on: Focus.active; onToggled: Focus.toggle() } }
             }
             SCard {
-                title: "Sortie"
+                title: Tr.s("Sortie")
                 SRow {
-                    title: "Volume"; icon: son.sink && son.sink.audio && son.sink.audio.muted ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" : root.ic.son
+                    title: Tr.s("Volume"); icon: son.sink && son.sink.audio && son.sink.audio.muted ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" : root.ic.son
                     iconColor: son.sink && son.sink.audio && son.sink.audio.muted ? Theme.dim : Theme.accent
                     Row { spacing: 12
                         SSlider { anchors.verticalCenter: parent.verticalCenter; from: 0; to: 100; width: 240; suffix: " %"
@@ -1068,9 +1074,9 @@ Scope {
                 }
             }
             SCard {
-                title: "Entrée"
+                title: Tr.s("Entrée")
                 SRow {
-                    title: "Micro"; icon: root.ic.mic
+                    title: Tr.s("Micro"); icon: root.ic.mic
                     iconColor: son.source && son.source.audio && son.source.audio.muted ? Theme.dim : Theme.accent
                     Row { spacing: 12
                         SSlider { anchors.verticalCenter: parent.verticalCenter; from: 0; to: 100; width: 240; suffix: " %"
@@ -1092,7 +1098,7 @@ Scope {
                 }
             }
             SCard {
-                SRow { title: "Mixeur avancé"; sub: "Volume par application"; clickable: true
+                SRow { title: Tr.s("Mixeur avancé"); sub: Tr.s("Volume par application"); clickable: true
                     onClicked: { Ui.settings = false; Quickshell.execDetached(["sh", "-c", "command -v pavucontrol >/dev/null && exec pavucontrol || exec kitty wpctl status"]); }
                     Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
             }
@@ -1105,22 +1111,22 @@ Scope {
         Column {
             spacing: 24
             SCard {
-                title: "Luminosité"
-                SRow { title: "Luminosité de l'écran"; icon: root.ic.sun; iconColor: Theme.warn
+                title: Tr.s("Luminosité")
+                SRow { title: Tr.s("Luminosité de l'écran"); icon: root.ic.sun; iconColor: Theme.warn
                     SSlider { from: 5; to: 100; width: 280; suffix: " %"; value: root.brightness
                         onMoved: v => { root.brightness = v; Quickshell.execDetached(["brightnessctl", "-q", "-d", "amdgpu_bl1", "set", v + "%"]); } } }
             }
             SCard {
-                title: "Veilleuse"
-                note: "Réchauffe les couleurs de l'écran pour reposer les yeux le soir."
-                SRow { title: "Veilleuse"; sub: s.nightLight ? "Activée" : "Désactivée"; icon: root.ic.moon; iconColor: Theme.warn
+                title: Tr.s("Veilleuse")
+                note: Tr.s("Réchauffe les couleurs de l'écran pour reposer les yeux le soir.")
+                SRow { title: Tr.s("Veilleuse"); sub: s.nightLight ? Tr.s("Activée") : Tr.s("Désactivée"); icon: root.ic.moon; iconColor: Theme.warn
                     Toggle { on: s.nightLight; onToggled: Config.set("nightLight", !s.nightLight) } }
-                SRow { title: "Chaleur des couleurs"; opacity: s.nightLight ? 1 : 0.45
+                SRow { title: Tr.s("Chaleur des couleurs"); opacity: s.nightLight ? 1 : 0.45
                     Row { spacing: 10
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Chaud"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Chaud"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                         SSlider { anchors.verticalCenter: parent.verticalCenter; from: 2500; to: 6000; step: 100; width: 200; showValue: false
                             value: s.nightTemp; onMoved: v => Config.set("nightTemp", v) }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Froid"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 } } }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Froid"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 } } }
             }
             Repeater {
                 model: Display.monitors
@@ -1129,17 +1135,17 @@ Scope {
                     required property var modelData
                     readonly property var m: modelData
                     readonly property real rec: Display.recommended(m)
-                    title: Display.monitors.length > 1 ? "Écran « " + m.name + " »" : "Affichage"
-                    note: "Agrandit le texte, les applis et les éléments de l'écran. Après un changement, vous avez 15 secondes pour le garder."
+                    title: Display.monitors.length > 1 ? Tr.s("Écran « ") + m.name + " »" : Tr.s("Affichage")
+                    note: Tr.s("Agrandit le texte, les applis et les éléments de l'écran. Après un changement, vous avez 15 secondes pour le garder.")
                     SRow {
                         icon: root.ic.ecran
                         title: (m.description || m.name).replace(/\s*\(.*\)$/, "").replace(/ 0x[0-9A-Fa-f]+$/, "")
                         sub: m.width + " × " + m.height + " · " + Math.round(m.refreshRate) + " Hz" + (Display.inches(m) ? " · " + Display.inches(m) : "")
-                        Text { text: m.focused ? "Principal" : ""; color: Theme.accent; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                        Text { text: m.focused ? Tr.s("Principal") : ""; color: Theme.accent; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
                     }
                     SRow {
-                        title: "Mise à l'échelle"
-                        sub: "Taille d'affichage obtenue : " + Math.round(m.width / m.scale) + " × " + Math.round(m.height / m.scale)
+                        title: Tr.s("Mise à l'échelle")
+                        sub: Tr.s("Taille d'affichage obtenue : ") + Math.round(m.width / m.scale) + " × " + Math.round(m.height / m.scale)
                         Row {
                             spacing: 6
                             Repeater {
@@ -1160,7 +1166,7 @@ Scope {
                                         anchors.centerIn: parent
                                         Text { id: lbl; anchors.horizontalCenter: parent.horizontalCenter; text: Display.label(chip.modelData)
                                             color: chip.cur ? "#ffffff" : Theme.fg; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; visible: chip.isRec; text: "conseillé"
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; visible: chip.isRec; text: Tr.s("conseillé")
                                             color: chip.cur ? Qt.rgba(1, 1, 1, 0.8) : Theme.accent; font.family: Theme.font; font.pixelSize: 9; font.weight: Font.DemiBold }
                                     }
                                     MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -1187,33 +1193,33 @@ Scope {
             SCard {
                 title: "Wi-Fi"
                 SRow { title: "Wi-Fi"; icon: root.ic.reseau
-                    sub: !root.net.wifi ? "Désactivé" : (root.net.ssid ? "Connecté à " + root.net.ssid : "Aucun réseau")
+                    sub: !root.net.wifi ? Tr.s("Désactivé") : (root.net.ssid ? Tr.s("Connecté à ") + root.net.ssid : Tr.s("Aucun réseau"))
                     Toggle { on: root.net.wifi
                         onToggled: { var n = Object.assign({}, root.net); n.wifi = !n.wifi; root.net = n;
                             Quickshell.execDetached(["sh", "-c", "nmcli radio wifi " + (n.wifi ? "on" : "off")]); refreshNet.restart(); } } }
-                SRow { visible: root.net.ip !== ""; title: "Adresse IP"
+                SRow { visible: root.net.ip !== ""; title: Tr.s("Adresse IP")
                     Text { text: root.net.ip; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
-                SRow { visible: root.net.wired !== ""; title: "Câble Ethernet"; sub: root.net.wired
-                    Text { text: "Connecté"; color: Theme.ok; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold } }
-                SRow { title: "Choisir un réseau…"; clickable: true
+                SRow { visible: root.net.wired !== ""; title: Tr.s("Câble Ethernet"); sub: root.net.wired
+                    Text { text: Tr.s("Connecté"); color: Theme.ok; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold } }
+                SRow { title: Tr.s("Choisir un réseau…"); clickable: true
                     onClicked: { Ui.settings = false; Ui.popup = "wifi"; }
                     Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
             }
             SCard {
-                title: "Bluetooth"
-                SRow { title: "Bluetooth"; icon: root.ic.bt; iconColor: "#3b82d6"
-                    sub: !rz.adapter ? "Aucun adaptateur" : (!rz.btOn ? "Désactivé" : (rz.btLinked.length ? rz.btLinked.length + " appareil(s) connecté(s)" : "Activé"))
+                title: Tr.s("Bluetooth")
+                SRow { title: Tr.s("Bluetooth"); icon: root.ic.bt; iconColor: "#3b82d6"
+                    sub: !rz.adapter ? Tr.s("Aucun adaptateur") : (!rz.btOn ? Tr.s("Désactivé") : (rz.btLinked.length ? rz.btLinked.length + Tr.s(" appareil(s) connecté(s)") : Tr.s("Activé")))
                     Toggle { on: rz.btOn; onToggled: if (rz.adapter) rz.adapter.enabled = !rz.adapter.enabled } }
                 Repeater {
                     model: rz.btLinked
                     SRow {
                         required property var modelData
                         title: modelData.name || modelData.deviceName
-                        sub: modelData.batteryAvailable ? "Batterie " + Math.round(modelData.battery * 100) + " %" : "Connecté"
-                        SButton { text: "Déconnecter"; onClicked: parent.parent.modelData.disconnect() }
+                        sub: modelData.batteryAvailable ? Tr.s("Batterie ") + Math.round(modelData.battery * 100) + " %" : Tr.s("Connecté")
+                        SButton { text: Tr.s("Déconnecter"); onClicked: parent.parent.modelData.disconnect() }
                     }
                 }
-                SRow { title: "Appareils et appairage…"; clickable: true
+                SRow { title: Tr.s("Appareils et appairage…"); clickable: true
                     onClicked: { Ui.settings = false; Ui.popup = "bt"; }
                     Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
             }
@@ -1227,8 +1233,8 @@ Scope {
         Column {
             spacing: 24
             SCard {
-                title: "Clavier"
-                SRow { title: "Disposition"; sub: "Appliquée tout de suite"
+                title: Tr.s("Clavier")
+                SRow { title: Tr.s("Disposition"); sub: Tr.s("Appliquée tout de suite")
                     SSeg { itemWidth: 58; current: s.kbLayout; onPicked: v => Config.set("kbLayout", v)
                         options: [{ label: "FR", value: "fr" }, { label: "US", value: "us" }, { label: "BE", value: "be" },
                                   { label: "CH", value: "ch" }, { label: "CA", value: "ca" }] } }
@@ -1249,30 +1255,30 @@ Scope {
                             clip: true
                             Keys.onEscapePressed: Ui.settings = false
                             Text { visible: !ti.text; anchors.verticalCenter: parent.verticalCenter
-                                text: "Essayez la disposition ici…"; color: Theme.dim; font: ti.font }
+                                text: Tr.s("Essayez la disposition ici…"); color: Theme.dim; font: ti.font }
                         }
                     }
                 }
             }
             SCard {
-                title: "Pavé tactile et souris"
-                SRow { title: "Défilement naturel"; sub: "Le contenu suit le mouvement des doigts"; icon: root.ic.mouse
+                title: Tr.s("Pavé tactile et souris")
+                SRow { title: Tr.s("Défilement naturel"); sub: Tr.s("Le contenu suit le mouvement des doigts"); icon: root.ic.mouse
                     Toggle { on: s.naturalScroll; onToggled: Config.set("naturalScroll", !s.naturalScroll) } }
-                SRow { title: "Toucher pour cliquer"
+                SRow { title: Tr.s("Toucher pour cliquer")
                     Toggle { on: s.tapToClick; onToggled: Config.set("tapToClick", !s.tapToClick) } }
-                SRow { title: "Vitesse du pointeur"
+                SRow { title: Tr.s("Vitesse du pointeur")
                     Row { spacing: 10
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Lent"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Lent"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                         SSlider { anchors.verticalCenter: parent.verticalCenter; from: -1; to: 1; step: 0.1; width: 200; showValue: false
                             value: s.sensitivity; onMoved: v => Config.set("sensitivity", v) }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Rapide"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 } } }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Rapide"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 } } }
             }
             SCard {
-                title: "Raccourcis utiles"
+                title: Tr.s("Raccourcis utiles")
                 Repeater {
-                    model: [["SUPER + Espace", "Lanceur d'applications"], ["SUPER + V", "Presse-papiers"], ["SUPER + Entrée", "Terminal"],
-                            ["SUPER + F", "Agrandir la fenêtre"], ["SUPER + MAJ + T", "Basculer jour / nuit"], ["SUPER + L", "Verrouiller"],
-                            ["Impr. écran", "Capture d'une zone"]]
+                    model: [["SUPER + Espace", Tr.s("Lanceur d'applications")], ["SUPER + V", Tr.s("Presse-papiers")], [Tr.s("SUPER + Entrée"), Tr.s("Terminal")],
+                            ["SUPER + F", Tr.s("Agrandir la fenêtre")], ["SUPER + MAJ + T", Tr.s("Basculer jour / nuit")], ["SUPER + L", Tr.s("Verrouiller")],
+                            [Tr.s("Impr. écran"), Tr.s("Capture d'une zone")]]
                     SRow {
                         required property var modelData
                         title: modelData[1]
@@ -1328,18 +1334,18 @@ Scope {
                     anchors.left: big.right; anchors.leftMargin: 22
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 4
-                    Text { text: en.full ? "Batterie pleine" : (en.charging ? "En charge" : "Sur batterie"); color: Theme.fg
+                    Text { text: en.full ? Tr.s("Batterie pleine") : (en.charging ? Tr.s("En charge") : Tr.s("Sur batterie")); color: Theme.fg
                         font.family: Theme.font; font.pixelSize: 16; font.weight: Font.DemiBold }
                     Text { color: Theme.dim; font.family: Theme.font; font.pixelSize: 13
-                        text: en.charging ? (en.dur(en.dev.timeToFull) ? "Pleine dans " + en.dur(en.dev.timeToFull) : "Branché sur secteur")
-                                          : (en.dur(en.dev.timeToEmpty) ? "Environ " + en.dur(en.dev.timeToEmpty) + " restantes" : "") }
+                        text: en.charging ? (en.dur(en.dev.timeToFull) ? Tr.s("Pleine dans ") + en.dur(en.dev.timeToFull) : Tr.s("Branché sur secteur"))
+                                          : (en.dur(en.dev.timeToEmpty) ? Tr.s("Environ ") + en.dur(en.dev.timeToEmpty) + " restantes" : "") }
                     Text { visible: en.dev && en.dev.changeRate > 0; color: Theme.dim; font.family: Theme.font; font.pixelSize: 12
-                        text: "Consommation : " + (en.dev ? en.dev.changeRate.toFixed(1) : 0) + " W" }
+                        text: Tr.s("Consommation : ") + (en.dev ? en.dev.changeRate.toFixed(1) : 0) + " W" }
                 }
             }
 
             SCard {
-                title: "Profil d'énergie"
+                title: Tr.s("Profil d'énergie")
                 Item {
                     width: parent.width; height: 70
                     SSeg {
@@ -1347,39 +1353,39 @@ Scope {
                         itemWidth: (parent.width - 40) / 3
                         current: root.profile
                         onPicked: v => { root.profile = v; Quickshell.execDetached(["powerprofilesctl", "set", v]); }
-                        options: [{ label: "Économie", value: "power-saver" }, { label: "Équilibré", value: "balanced" }, { label: "Performances", value: "performance" }]
+                        options: [{ label: Tr.s("Économie"), value: "power-saver" }, { label: Tr.s("Équilibré"), value: "balanced" }, { label: Tr.s("Performances"), value: "performance" }]
                     }
                 }
-                SRow { title: root.profile === "power-saver" ? "Prolonge l'autonomie en réduisant la puissance."
-                            : root.profile === "performance" ? "Puissance maximale, consomme davantage." : "Bon compromis entre autonomie et réactivité."
+                SRow { title: root.profile === "power-saver" ? Tr.s("Prolonge l'autonomie en réduisant la puissance.")
+                            : root.profile === "performance" ? Tr.s("Puissance maximale, consomme davantage.") : Tr.s("Bon compromis entre autonomie et réactivité.")
                     sub: "" }
             }
 
             SCard {
-                title: "Mode éco automatique"
-                note: "Sur batterie, sous le seuil : profil Économie, sans flou, ombres ni animations. Tout revient au branchement."
-                SRow { title: Eco.active ? "Actif en ce moment" : "Activer automatiquement"
-                    sub: Eco.active ? "Batterie à " + Math.round(Eco.pct * 100) + " %" : (Eco.onBattery ? "Sur batterie" : "Sur secteur")
+                title: Tr.s("Mode éco automatique")
+                note: Tr.s("Sur batterie, sous le seuil : profil Économie, sans flou, ombres ni animations. Tout revient au branchement.")
+                SRow { title: Eco.active ? Tr.s("Actif en ce moment") : Tr.s("Activer automatiquement")
+                    sub: Eco.active ? Tr.s("Batterie à ") + Math.round(Eco.pct * 100) + " %" : (Eco.onBattery ? Tr.s("Sur batterie") : Tr.s("Sur secteur"))
                     Toggle { on: s.ecoAuto; onToggled: Config.set("ecoAuto", !s.ecoAuto) } }
-                SRow { title: "Seuil de batterie"
+                SRow { title: Tr.s("Seuil de batterie")
                     SSeg { itemWidth: 58; current: s.ecoAt; onPicked: v => Config.set("ecoAt", v)
                         options: [{ label: "10 %", value: 10 }, { label: "20 %", value: 20 }, { label: "30 %", value: 30 }, { label: "50 %", value: 50 }] } }
             }
 
             SCard {
-                title: "Session"
-                note: "Cliquez deux fois pour confirmer les actions qui ferment votre session."
+                title: Tr.s("Session")
+                note: Tr.s("Cliquez deux fois pour confirmer les actions qui ferment votre session.")
                 Item {
                     width: parent.width; height: 112
                     Row {
                         anchors.centerIn: parent
                         spacing: 12
                         Repeater {
-                            model: [{ id: "lock", l: "Verrouiller", i: root.ic.lock, c: "pidof hyprlock || hyprlock", safe: true },
-                                    { id: "sleep", l: "Veille", i: root.ic.sleep, c: "systemctl suspend", safe: true },
-                                    { id: "out", l: "Déconnexion", i: root.ic.out, c: "hyprctl dispatch 'hl.dsp.exit()'" },
-                                    { id: "reboot", l: "Redémarrer", i: root.ic.restart, c: "systemctl reboot" },
-                                    { id: "off", l: "Éteindre", i: root.ic.power, c: "systemctl poweroff" }]
+                            model: [{ id: "lock", l: Tr.s("Verrouiller"), i: root.ic.lock, c: "pidof hyprlock || hyprlock", safe: true },
+                                    { id: "sleep", l: Tr.s("Veille"), i: root.ic.sleep, c: "systemctl suspend", safe: true },
+                                    { id: "out", l: Tr.s("Déconnexion"), i: root.ic.out, c: "hyprctl dispatch 'hl.dsp.exit()'" },
+                                    { id: "reboot", l: Tr.s("Redémarrer"), i: root.ic.restart, c: "systemctl reboot" },
+                                    { id: "off", l: Tr.s("Éteindre"), i: root.ic.power, c: "systemctl poweroff" }]
                             Rectangle {
                                 required property var modelData
                                 readonly property bool armed: en.armed === modelData.id
@@ -1392,7 +1398,7 @@ Scope {
                                     Icon { anchors.horizontalCenter: parent.horizontalCenter; size: 20; d: modelData.i
                                         color: parent.parent.armed || modelData.id === "off" ? Theme.red : Theme.fg }
                                     Text { anchors.horizontalCenter: parent.horizontalCenter
-                                        text: parent.parent.armed ? "Confirmer ?" : modelData.l
+                                        text: parent.parent.armed ? Tr.s("Confirmer ?") : modelData.l
                                         color: parent.parent.armed ? Theme.red : Theme.fg
                                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium }
                                 }
@@ -1426,30 +1432,30 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 4
                     Text { text: root.info.host || "…"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 24; font.weight: Font.Bold }
-                    Text { text: (root.info.os || "Arch Linux") + (root.info.vendor ? " · " + root.info.vendor + " " + (root.info.model || "") : "")
+                    Text { text: (root.info.os || Tr.s("Arch Linux")) + (root.info.vendor ? " · " + root.info.vendor + " " + (root.info.model || "") : "")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 13 }
-                    Text { text: "Allumé depuis " + (root.info.uptime || "…"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
+                    Text { text: Tr.s("Allumé depuis ") + (root.info.uptime || "…"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
                 }
             }
             SCard {
-                title: "Matériel"
-                SRow { title: "Processeur"; Text { text: (root.info.cpu || "…") + (root.info.cores ? " · " + root.info.cores + " cœurs" : ""); color: Theme.dim
+                title: Tr.s("Matériel")
+                SRow { title: Tr.s("Processeur"); Text { text: (root.info.cpu || "…") + (root.info.cores ? " · " + root.info.cores + Tr.s(" cœurs") : ""); color: Theme.dim
                     font.family: Theme.font; font.pixelSize: 12; width: Math.min(implicitWidth, 420); elide: Text.ElideRight } }
-                SRow { title: "Carte graphique"; Text { text: root.info.gpu || "…"; color: Theme.dim
+                SRow { title: Tr.s("Carte graphique"); Text { text: root.info.gpu || "…"; color: Theme.dim
                     font.family: Theme.font; font.pixelSize: 12; width: Math.min(implicitWidth, 420); elide: Text.ElideRight } }
-                SRow { title: "Mémoire"; Text { text: root.info.ram || "…"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 } }
-                SRow { title: "Stockage"; sub: root.info.disk || ""
+                SRow { title: Tr.s("Mémoire"); Text { text: root.info.ram || "…"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 } }
+                SRow { title: Tr.s("Stockage"); sub: root.info.disk || ""
                     Rectangle { width: 180; height: 6; radius: 3; color: Theme.line
                         Rectangle { width: parent.width * (parseInt(root.info.diskpct || "0") / 100); height: 6; radius: 3
                             color: parseInt(root.info.diskpct || "0") > 90 ? Theme.red : Theme.accent } } }
             }
             SCard {
-                title: "Logiciels"
-                SRow { title: "Noyau"; Text { text: root.info.kernel || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
-                SRow { title: "Hyprland"; Text { text: root.info.hypr || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
-                SRow { title: "Quickshell"; Text { text: root.info.qs || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
-                SRow { title: "Paquets installés"; Text { text: root.info.pkgs || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
-                SRow { title: "Thème"; Text { text: "Aube · " + Config.accentInfo.name + " · mode " + Theme.mode; color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 } }
+                title: Tr.s("Logiciels")
+                SRow { title: Tr.s("Noyau"); Text { text: root.info.kernel || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
+                SRow { title: Tr.s("Hyprland"); Text { text: root.info.hypr || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
+                SRow { title: Tr.s("Quickshell"); Text { text: root.info.qs || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
+                SRow { title: Tr.s("Paquets installés"); Text { text: root.info.pkgs || "…"; color: Theme.dim; font.family: Theme.mono; font.pixelSize: 12 } }
+                SRow { title: Tr.s("Thème"); Text { text: "Aube · " + Tr.s(Config.accentInfo.name) + " · " + Tr.s(Theme.dark ? "Nuit" : "Jour"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 } }
             }
         }
     }
@@ -1460,42 +1466,42 @@ Scope {
         Column {
             spacing: 24
             SCard {
-                title: "Général"
-                SRow { title: "Animations"; sub: s.animations ? "Fenêtres, bureaux, barre et menus" : "Tout s'affiche instantanément"; icon: root.ic.animations; iconColor: "#7a5be1"
+                title: Tr.s("Général")
+                SRow { title: Tr.s("Animations"); sub: s.animations ? Tr.s("Fenêtres, bureaux, barre et menus") : Tr.s("Tout s'affiche instantanément"); icon: root.ic.animations; iconColor: "#7a5be1"
                     Toggle { on: s.animations; onToggled: Config.set("animations", !s.animations) } }
-                SRow { title: "Vitesse"; opacity: s.animations ? 1 : 0.45
+                SRow { title: Tr.s("Vitesse"); opacity: s.animations ? 1 : 0.45
                     SSeg { itemWidth: 84; current: s.animSpeed; onPicked: v => Config.set("animSpeed", v)
-                        options: [{ label: "Lente", value: "lente" }, { label: "Normale", value: "normale" }, { label: "Rapide", value: "rapide" }] } }
+                        options: [{ label: Tr.s("Lente"), value: "lente" }, { label: Tr.s("Normale"), value: "normale" }, { label: Tr.s("Rapide"), value: "rapide" }] } }
             }
             SCard {
-                title: "Ouverture des fenêtres"
+                title: Tr.s("Ouverture des fenêtres")
                 opacity: s.animations ? 1 : 0.45
                 Item {
                     width: parent.width; height: 136
                     Row {
                         anchors.centerIn: parent; spacing: 22
-                        AnimTile { kind: "pop"; label: "Apparition"; cur: s.animWindows === "pop"; onPicked: Config.set("animWindows", "pop") }
-                        AnimTile { kind: "glisse"; label: "Glissement"; cur: s.animWindows === "glisse"; onPicked: Config.set("animWindows", "glisse") }
-                        AnimTile { kind: "gnome"; label: "Déroulé"; cur: s.animWindows === "gnome"; onPicked: Config.set("animWindows", "gnome") }
+                        AnimTile { kind: "pop"; label: Tr.s("Apparition"); cur: s.animWindows === "pop"; onPicked: Config.set("animWindows", "pop") }
+                        AnimTile { kind: "glisse"; label: Tr.s("Glissement"); cur: s.animWindows === "glisse"; onPicked: Config.set("animWindows", "glisse") }
+                        AnimTile { kind: "gnome"; label: Tr.s("Déroulé"); cur: s.animWindows === "gnome"; onPicked: Config.set("animWindows", "gnome") }
                     }
                 }
             }
             SCard {
-                title: "Changement de bureau"
+                title: Tr.s("Changement de bureau")
                 opacity: s.animations ? 1 : 0.45
                 Item {
                     width: parent.width; height: 136
                     Row {
                         anchors.centerIn: parent; spacing: 16
-                        AnimTile { kind: "h"; label: "Glisser"; cur: s.animWorkspaces === "glisse"; onPicked: Config.set("animWorkspaces", "glisse") }
-                        AnimTile { kind: "v"; label: "Vertical"; cur: s.animWorkspaces === "vertical"; onPicked: Config.set("animWorkspaces", "vertical") }
-                        AnimTile { kind: "fondu"; label: "Fondu"; cur: s.animWorkspaces === "fondu"; onPicked: Config.set("animWorkspaces", "fondu") }
-                        AnimTile { kind: "hf"; label: "Glisser + fondu"; cur: s.animWorkspaces === "glissefondu"; onPicked: Config.set("animWorkspaces", "glissefondu") }
+                        AnimTile { kind: "h"; label: Tr.s("Glisser"); cur: s.animWorkspaces === "glisse"; onPicked: Config.set("animWorkspaces", "glisse") }
+                        AnimTile { kind: "v"; label: Tr.s("Vertical"); cur: s.animWorkspaces === "vertical"; onPicked: Config.set("animWorkspaces", "vertical") }
+                        AnimTile { kind: "fondu"; label: Tr.s("Fondu"); cur: s.animWorkspaces === "fondu"; onPicked: Config.set("animWorkspaces", "fondu") }
+                        AnimTile { kind: "hf"; label: Tr.s("Glisser + fondu"); cur: s.animWorkspaces === "glissefondu"; onPicked: Config.set("animWorkspaces", "glissefondu") }
                     }
                 }
-                SRow { title: "Indicateur de bureau"; sub: "Une pastille avec le numéro apparaît au centre quand on change de bureau"
+                SRow { title: Tr.s("Indicateur de bureau"); sub: Tr.s("Une pastille avec le numéro apparaît au centre quand on change de bureau")
                     Toggle { on: s.wsOsd; onToggled: Config.set("wsOsd", !s.wsOsd) } }
-                SRow { title: "Essayer : passer au bureau suivant puis revenir"; clickable: true
+                SRow { title: Tr.s("Essayer : passer au bureau suivant puis revenir"); clickable: true
                     onClicked: Quickshell.execDetached(["sh", "-c", "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'; sleep 0.9; hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'"])
                     Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
             }
@@ -1522,7 +1528,7 @@ Scope {
                     y: s.lockClock === "empilee" ? 10 : 30
                     spacing: s.lockClock === "empilee" ? -14 : 0
                     Text { visible: s.lockClock === "grande"; anchors.horizontalCenter: parent.horizontalCenter
-                        text: lclock.date.toLocaleDateString(Qt.locale("fr_FR"), "dddd d MMMM"); color: Theme.dim
+                        text: lclock.date.toLocaleDateString(Tr.locale, "dddd d MMMM"); color: Theme.dim
                         font.family: Theme.font; font.pixelSize: 11 }
                     Text { visible: s.lockClock !== "empilee"; anchors.horizontalCenter: parent.horizontalCenter
                         text: Qt.formatTime(lclock.date, "hh:mm"); color: Theme.fg
@@ -1533,7 +1539,7 @@ Scope {
                     Text { visible: s.lockClock === "empilee"; anchors.horizontalCenter: parent.horizontalCenter
                         text: Qt.formatTime(lclock.date, "mm"); color: Theme.accent; font.family: Theme.font; font.pixelSize: 54; font.weight: Font.DemiBold }
                     Text { visible: s.lockClock !== "grande"; anchors.horizontalCenter: parent.horizontalCenter
-                        text: lclock.date.toLocaleDateString(Qt.locale("fr_FR"), "dddd d MMMM"); color: Theme.dim
+                        text: lclock.date.toLocaleDateString(Tr.locale, "dddd d MMMM"); color: Theme.dim
                         font.family: Theme.font; font.pixelSize: 11 }
                 }
                 Rectangle {
@@ -1562,29 +1568,29 @@ Scope {
                     }
                 }
                 Text { visible: s.lockStatus; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
-                    text: "Batterie · Wi-Fi"; color: "#ffffff"; opacity: 0.85; font.family: Theme.font; font.pixelSize: 9 }
+                    text: Tr.s("Batterie · Wi-Fi"); color: "#ffffff"; opacity: 0.85; font.family: Theme.font; font.pixelSize: 9 }
             }
 
             SCard {
-                title: "Style"
-                SRow { title: "Horloge"
+                title: Tr.s("Style")
+                SRow { title: Tr.s("Horloge")
                     SSeg { itemWidth: 86; current: s.lockClock; onPicked: v => Config.set("lockClock", v)
-                        options: [{ label: "Grande", value: "grande" }, { label: "Empilée", value: "empilee" }, { label: "Minimale", value: "minimale" }] } }
-                SRow { title: "Arrière-plan"
+                        options: [{ label: Tr.s("Grande"), value: "grande" }, { label: Tr.s("Empilée"), value: "empilee" }, { label: Tr.s("Minimale"), value: "minimale" }] } }
+                SRow { title: Tr.s("Arrière-plan")
                     SSeg { itemWidth: 110; current: s.lockBg; onPicked: v => Config.set("lockBg", v)
-                        options: [{ label: "Fond d'écran", value: "wall" }, { label: "Écran actuel", value: "screen" }] } }
-                SRow { title: "Flou de l'arrière-plan"
+                        options: [{ label: Tr.s("Fond d'écran"), value: "wall" }, { label: Tr.s("Écran actuel"), value: "screen" }] } }
+                SRow { title: Tr.s("Flou de l'arrière-plan")
                     SSlider { from: 0; to: 4; value: s.lockBlur; showValue: false; width: 200; onMoved: v => Config.set("lockBlur", v) } }
             }
             SCard {
-                title: "Éléments affichés"
-                SRow { title: "Carte en verre"; sub: "Fond translucide derrière le mot de passe"
+                title: Tr.s("Éléments affichés")
+                SRow { title: Tr.s("Carte en verre"); sub: Tr.s("Fond translucide derrière le mot de passe")
                     Toggle { on: s.lockCard; onToggled: Config.set("lockCard", !s.lockCard) } }
-                SRow { title: "Photo de profil"; sub: "Utilise ~/.face si elle existe, sinon votre initiale"
+                SRow { title: Tr.s("Photo de profil"); sub: Tr.s("Utilise ~/.face si elle existe, sinon votre initiale")
                     Toggle { on: s.lockAvatar; onToggled: Config.set("lockAvatar", !s.lockAvatar) } }
-                SRow { title: "Batterie et réseau"
+                SRow { title: Tr.s("Batterie et réseau")
                     Toggle { on: s.lockStatus; onToggled: Config.set("lockStatus", !s.lockStatus) } }
-                SRow { title: "Message"; sub: "Affiché sous le mot de passe"
+                SRow { title: Tr.s("Message"); sub: Tr.s("Affiché sous le mot de passe")
                     Rectangle {
                         width: 240; height: 30; radius: 8
                         color: Theme.win2; border.width: msg.activeFocus ? 1.5 : 0; border.color: Theme.accent
@@ -1597,19 +1603,19 @@ Scope {
                             font.family: Theme.font; font.pixelSize: 12
                             onEditingFinished: Config.set("lockMessage", text)
                             Keys.onEscapePressed: Ui.settings = false
-                            Text { visible: !msg.text; anchors.verticalCenter: parent.verticalCenter; text: "Ex. : Bon retour !"; color: Theme.dim; font: msg.font }
+                            Text { visible: !msg.text; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Ex. : Bon retour !"); color: Theme.dim; font: msg.font }
                         }
                     }
                 }
             }
             SCard {
-                title: "Verrouillage automatique"
-                note: "L'écran s'atténue 30 s avant le verrouillage, puis s'éteint 30 s après. SUPER+L verrouille tout de suite."
-                SRow { title: "Verrouiller après"
+                title: Tr.s("Verrouillage automatique")
+                note: Tr.s("L'écran s'atténue 30 s avant le verrouillage, puis s'éteint 30 s après. SUPER+L verrouille tout de suite.")
+                SRow { title: Tr.s("Verrouiller après")
                     SSeg { itemWidth: 66; current: s.lockAfter; onPicked: v => Config.set("lockAfter", v)
                         options: [{ label: "2 min", value: 2 }, { label: "5 min", value: 5 }, { label: "10 min", value: 10 },
-                                  { label: "30 min", value: 30 }, { label: "Jamais", value: 0 }] } }
-                SRow { title: "Verrouiller maintenant"; sub: "Il faudra saisir votre mot de passe"; icon: root.ic.lock; clickable: true
+                                  { label: "30 min", value: 30 }, { label: Tr.s("Jamais"), value: 0 }] } }
+                SRow { title: Tr.s("Verrouiller maintenant"); sub: Tr.s("Il faudra saisir votre mot de passe"); icon: root.ic.lock; clickable: true
                     onClicked: { Ui.settings = false; Quickshell.execDetached(["sh", "-c", "sleep 0.4; pidof hyprlock || hyprlock"]); }
                     Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
             }

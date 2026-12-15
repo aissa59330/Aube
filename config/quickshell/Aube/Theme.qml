@@ -11,8 +11,8 @@ Singleton {
     property string mode: "jour"
     readonly property bool dark: mode === "nuit"
 
-    readonly property string font: Config.s.font || "Inter"
-    readonly property string mono: "JetBrains Mono"
+    readonly property string font: Config.s.font || Tr.s("Inter")
+    readonly property string mono: Tr.s("JetBrains Mono")
 
     // ── mouvement ──
     readonly property bool anim: Config.s.animations && !Eco.active   // coupées aussi en mode éco

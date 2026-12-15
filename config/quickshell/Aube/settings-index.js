@@ -5,6 +5,7 @@
 
 var items = [
     { t: "Mode", p: "apparence", k: "thème jour nuit sombre clair automatique dark light" },
+    { t: "Langue", p: "apparence", k: "langue language english anglais français french" },
     { t: "Couleur d'accent", p: "apparence", k: "couleur pervenche lagon sauge ambre rose graphite" },
     { t: "Police", p: "apparence", k: "police caractères texte inter font" },
     { t: "Fond d'écran", p: "apparence", k: "fond écran image wallpaper papier peint" },
@@ -79,12 +80,13 @@ function norm(s) {
 }
 
 // renvoie les options qui contiennent tous les mots tapés (titre d'abord)
-function search(q) {
+// tr : traduction des titres (anglais) ; on cherche dans le titre français, le titre traduit et les mots-clés
+function search(q, tr) {
     var words = norm(q).split(/\s+/).filter(function (w) { return w.length > 0; });
     if (!words.length) return [];
     var out = [];
     for (var i = 0; i < items.length; i++) {
-        var it = items[i], title = norm(it.t), toks = (title + " " + norm(it.k)).split(/[^a-z0-9]+/);
+        var it = items[i], shown = tr ? tr(it.t) : it.t, title = norm(shown), toks = (title + " " + norm(it.t) + " " + norm(it.k)).split(/[^a-z0-9]+/);
         var ok = true;
         // chaque mot tapé doit être le début d'un mot de l'option (« eco » trouve « économie », pas « secondes »)
         for (var j = 0; j < words.length && ok; j++) {

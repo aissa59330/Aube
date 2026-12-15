@@ -9,7 +9,7 @@ Column {
 
     Item {
         width: parent.width; height: 32
-        Text { text: "Bluetooth"; anchors.verticalCenter: parent.verticalCenter; x: 4
+        Text { text: Tr.s("Bluetooth"); anchors.verticalCenter: parent.verticalCenter; x: 4
             color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
         Toggle {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -20,14 +20,14 @@ Column {
     Text {
         visible: !Net.adapter || !Net.btOn
         width: parent.width; leftPadding: 4; topPadding: 4; bottomPadding: 8
-        text: !Net.adapter ? "Aucun adaptateur Bluetooth trouvé." : "Le Bluetooth est désactivé."
+        text: !Net.adapter ? Tr.s("Aucun adaptateur Bluetooth trouvé.") : Tr.s("Le Bluetooth est désactivé.")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 13
     }
 
     Text {
         visible: Net.btOn && Net.pairedModel.count > 0
         leftPadding: 4; topPadding: 6; bottomPadding: 2
-        text: "MES APPAREILS"; color: Theme.dim
+        text: Tr.s("MES APPAREILS"); color: Theme.dim
         font.family: Theme.font; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 0.8
     }
     Repeater { model: Net.pairedModel; delegate: devRow }
@@ -37,13 +37,13 @@ Column {
         width: parent.width; height: 26
         Text {
             x: 4; anchors.bottom: parent.bottom; anchors.bottomMargin: 2
-            text: "À PROXIMITÉ"; color: Theme.dim
+            text: Tr.s("À PROXIMITÉ"); color: Theme.dim
             font.family: Theme.font; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 0.8
         }
         Text {
             anchors.right: parent.right; anchors.rightMargin: 4; anchors.bottom: parent.bottom; anchors.bottomMargin: 2
             visible: Net.adapter && Net.adapter.discovering
-            text: "Recherche…"; color: Theme.dim
+            text: Tr.s("Recherche…"); color: Theme.dim
             font.family: Theme.font; font.pixelSize: 11
             SequentialAnimation on opacity { running: Net.view === "bt" && Net.adapter !== null && Net.adapter.discovering; loops: Animation.Infinite
                 NumberAnimation { from: 1; to: 0.35; duration: 700 } NumberAnimation { from: 0.35; to: 1; duration: 700 } }
@@ -52,7 +52,7 @@ Column {
     Text {
         visible: Net.btOn && Net.nearModel.count === 0
         leftPadding: 4; bottomPadding: 6
-        text: "Mets ton appareil en mode appairage."; color: Theme.dim
+        text: Tr.s("Mets ton appareil en mode appairage."); color: Theme.dim
         font.family: Theme.font; font.pixelSize: 12
     }
     Flickable {
@@ -108,17 +108,17 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         width: parent.width; elide: Text.ElideRight
-                        text: (drow.dev ? (drow.dev.name || drow.dev.deviceName) : "") || "Appareil sans nom"
+                        text: (drow.dev ? (drow.dev.name || drow.dev.deviceName) : "") || Tr.s("Appareil sans nom")
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: 13
                         font.weight: (drow.dev ? drow.dev.connected : undefined) ? Font.Bold : Font.Medium
                     }
                     Text {
                         visible: text !== ""
-                        text: (drow.dev ? drow.dev.pairing : undefined) ? "Appairage…"
-                            : (drow.dev ? drow.dev.state : undefined) === BluetoothDeviceState.Connecting ? "Connexion…"
-                            : (drow.dev ? drow.dev.state : undefined) === BluetoothDeviceState.Disconnecting ? "Déconnexion…"
-                            : (drow.dev ? drow.dev.connected : undefined) ? ("Connecté" + ((drow.dev ? drow.dev.batteryAvailable : undefined) ? " · " + Math.round((drow.dev ? drow.dev.battery : undefined) * 100) + " %" : ""))
-                            : (drow.dev ? drow.dev.paired : undefined) ? "Non connecté" : ""
+                        text: (drow.dev ? drow.dev.pairing : undefined) ? Tr.s("Appairage…")
+                            : (drow.dev ? drow.dev.state : undefined) === BluetoothDeviceState.Connecting ? Tr.s("Connexion…")
+                            : (drow.dev ? drow.dev.state : undefined) === BluetoothDeviceState.Disconnecting ? Tr.s("Déconnexion…")
+                            : (drow.dev ? drow.dev.connected : undefined) ? (Tr.s("Connecté") + ((drow.dev ? drow.dev.batteryAvailable : undefined) ? " · " + Math.round((drow.dev ? drow.dev.battery : undefined) * 100) + " %" : ""))
+                            : (drow.dev ? drow.dev.paired : undefined) ? Tr.s("Non connecté") : ""
                         color: (drow.dev ? drow.dev.connected : undefined) ? Theme.accent : Theme.dim
                         font.family: Theme.font; font.pixelSize: 11
                     }

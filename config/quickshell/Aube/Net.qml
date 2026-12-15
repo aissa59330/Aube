@@ -23,11 +23,11 @@ Singleton {
             for (var i = 0; i < v.length; i++) {
                 var d = v[i];
                 if (!d.connected || !d.batteryAvailable) continue;
-                var name = (d.name || d.deviceName || "Appareil").replace(/\s+(de|d')\s*\S.*$/i, "");
+                var name = (d.name || d.deviceName || Tr.s("Appareil")).replace(/\s+(de|d')\s*\S.*$/i, "");
                 if (d.battery <= 0.15 && !w[d.address]) {
                     w[d.address] = true;
-                    Quickshell.execDetached(["notify-send", "-a", "Bluetooth", "-i", "battery-low",
-                        name + " : batterie faible", Math.round(d.battery * 100) + " % restants, pense à le recharger."]);
+                    Quickshell.execDetached(["notify-send", "-a", Tr.s("Bluetooth"), "-i", "battery-low",
+                        name + Tr.s(" : batterie faible"), Math.round(d.battery * 100) + Tr.s(" % restants, pense à le recharger.")]);
                 } else if (d.battery > 0.3) delete w[d.address];
             }
             root.lowWarned = w;
@@ -98,7 +98,7 @@ Singleton {
         wifiError = "";
         if (n.active) { run(["nmcli", "con", "down", "id", n.ssid], n.ssid, false); return; }
         if (n.saved) { run(["nmcli", "con", "up", "id", n.ssid], n.ssid, false); return; }
-        if (n.enterprise) { wifiError = "« " + n.ssid + " » demande un identifiant d'entreprise : configure-le une fois avec nmtui."; return; }
+        if (n.enterprise) { wifiError = "« " + n.ssid + Tr.s(" » demande un identifiant d'entreprise : configure-le une fois avec nmtui."); return; }
         if (n.secure) { askPass = askPass === n.ssid ? "" : n.ssid; return; }
         run(["nmcli", "dev", "wifi", "connect", n.ssid], n.ssid, true);
     }
@@ -119,7 +119,7 @@ Singleton {
         onExited: (code) => {
             root.wifiBusy = "";
             if (code !== 0) {
-                root.wifiError = "Connexion à « " + ssid + " » impossible. Vérifie le mot de passe et réessaie.";
+                root.wifiError = Tr.s("Connexion à « ") + ssid + Tr.s(" » impossible. Vérifie le mot de passe et réessaie.");
                 if (isNew) Quickshell.execDetached(["nmcli", "con", "delete", "id", ssid]);
             }
             root.scan(false);

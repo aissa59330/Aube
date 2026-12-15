@@ -70,6 +70,6 @@ Singleton {
         function pause(): void { c.pause(); }
         function stop(): void { c.stop(); }
         function add(min: real): void { c.add(min * 60); }
-        function left(): string { return c.active ? c.fmt(c.left) + (c.paused ? " (pause)" : "") : "(arrêté)"; }
+        function left(): string { return c.active ? c.fmt(c.left) + (c.paused ? " (pause)" : "") : Tr.s("(arrêté)"); }
     }
 }

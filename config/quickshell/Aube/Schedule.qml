@@ -54,7 +54,7 @@ Singleton {
     // ── mise en forme (format de l'UPHF, marche aussi pour un iCal ordinaire) ──
     //   « TD : INFFIS03R3.08 PROBABILITES (T3BUTINFFIS03R3.08) »  →  « R3.08 Probabilites », type « TD »
     //   « PUM 103 (MAUBEUGE) » → « Salle 103 » ; « Prof : OLIVEIRA KATHIA » → « Oliveira Kathia »
-    readonly property var keepCaps: ["SI", "SQL", "IHM", "BD", "IA", "UE", "SAÉ"]
+    readonly property var keepCaps: ["SI", "SQL", "IHM", "BD", "IA", "UE", Tr.s("SAÉ")]
     function sentence(t) {
         var w = t.toLowerCase().split(" ");
         for (var i = 0; i < w.length; i++) if (keepCaps.indexOf(w[i].toUpperCase()) >= 0) w[i] = w[i].toUpperCase();
@@ -63,22 +63,22 @@ Singleton {
     }
     function words(t) { return t.toLowerCase().replace(/(^|[\s'-])(\S)/g, (m, a, b) => a + b.toUpperCase()); }
     function tidy(e) {
-        var title = e.title || "Cours", type = "", desc = e.desc || "";
+        var title = e.title || Tr.s("Cours"), type = "", desc = e.desc || "";
         var m = title.match(/^([A-ZÉ ]{2,12}?)\s*:\s*(.*)$/);
         if (m) { type = m[1].trim(); title = m[2]; }
         title = title.replace(/\s*\([^)]*\)?\s*$/, "").replace(/^INF[A-Z]{2,4}\d{2}/, "").replace(/^R?MO\s+/, "");
         var c = title.match(/^(\S*\d\S*)\s+(.*)$/), code = "", name = title;
         if (c) { code = c[1]; name = c[2]; }
-        if (/^S\d/.test(code)) code = "SAÉ " + code.slice(1).replace(/-.*$/, "").replace(/\.GP$/, "");
+        if (/^S\d/.test(code)) code = Tr.s("SAÉ ") + code.slice(1).replace(/-.*$/, "").replace(/\.GP$/, "");
         else if (/^R?MO$/.test(code)) code = "";
         title = (code ? code + " " : "") + (/[a-z]/.test(name) ? name : sentence(name));
         // réservation sans nom : on prend le commentaire (« +Rentrée »)
         var com = desc.match(/Commentaire\s*:\s*\+?(.+)/);
         if (/^RES$/i.test(title.trim()) && com) title = com[1].trim();
-        var types = { "AUTO": "Autonomie", "TP APP": "TP", "RES": "" };
+        var types = { "AUTO": Tr.s("Autonomie"), "TP APP": "TP", "RES": "" };
         if (types[type] !== undefined) type = types[type];
         var room = (e.room || "").split(/\s*,\s*/).map(r => r.replace(/\s*\([^)]*\)\s*$/, "").replace(/^PUM\s+/, "")
-                       .replace(/^(\d+\w?)$/, "Salle $1").replace(/^AMPHI\b/i, "Amphi")).filter(x => x).join(", ");
+                       .replace(/^(\d+\w?)$/, Tr.s("Salle $1")).replace(/^AMPHI\b/i, Tr.s("Amphi"))).filter(x => x).join(", ");
         var prof = desc.match(/Prof\s*:\s*(.+)/), info = [];
         if (type) info.push(type);
         if (prof) info.push(prof[1].split(/\s*,\s*/).map(words).join(", "));
@@ -131,7 +131,7 @@ Singleton {
     }
     Process {
         id: fetch
-        onExited: code => { s.error = code === 0 ? "" : "Téléchargement impossible (hors ligne ou lien invalide)"; if (code === 0) s.updated = Date.now(); s.load(); }
+        onExited: code => { s.error = code === 0 ? "" : Tr.s("Téléchargement impossible (hors ligne ou lien invalide)"); if (code === 0) s.updated = Date.now(); s.load(); }
     }
     Process {
         id: reader
@@ -190,7 +190,7 @@ Singleton {
         onExited: code => {
             s.syncOk = code === 0;
             var m = (code === 0 ? syncOut.text : syncErr.text).trim().replace(/^aube-edt : /, "");
-            s.syncMsg = m ? m.charAt(0).toUpperCase() + m.slice(1) : (code === 0 ? "À jour" : "Échec");
+            s.syncMsg = m ? m.charAt(0).toUpperCase() + m.slice(1) : (code === 0 ? Tr.s("À jour") : Tr.s("Échec"));
             s.updated = Date.now();
             s.load();
         }
@@ -214,6 +214,6 @@ Singleton {
         function reload(): void { s.load(); }
         function source(v: string): void { Config.set("edtSource", v); }
         function sync(): void { s.sync(); }
-        function next(): string { return s.current ? "en cours : " + s.current.title + " " + s.current.room : s.next ? s.hm(s.next.start) + " " + s.next.title + " " + s.next.room : "(rien)"; }
+        function next(): string { return s.current ? Tr.s("en cours : ") + s.current.title + " " + s.current.room : s.next ? s.hm(s.next.start) + " " + s.next.title + " " + s.next.room : "(rien)"; }
     }
 }

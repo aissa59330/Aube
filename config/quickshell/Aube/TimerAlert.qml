@@ -62,14 +62,14 @@ PanelWindow {
         Column {
             x: 74; anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            Text { text: "Temps écoulé"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
-            Text { text: "Minuteur de " + Countdown.label(Countdown.lastTotal); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
+            Text { text: Tr.s("Temps écoulé"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
+            Text { text: Tr.s("Minuteur de ") + Countdown.label(Countdown.lastTotal); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
         }
         Row {
             anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
             spacing: 6
             SButton { text: "+1 min"; onClicked: Countdown.start(60) }
-            SButton { text: "Relancer"; onClicked: Countdown.start(Countdown.lastTotal) }
+            SButton { text: Tr.s("Relancer"); onClicked: Countdown.start(Countdown.lastTotal) }
             SButton { primary: true; text: "OK"; onClicked: w.shown = false }
         }
     }

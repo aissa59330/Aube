@@ -25,11 +25,11 @@ PanelWindow {
     readonly property bool todayLeft: Schedule.current !== null || Schedule.next !== null
     readonly property var list: todayLeft ? Schedule.today : (Schedule.upcoming ? Schedule.upcoming.list : [])
     readonly property string head: {
-        if (todayLeft) return "Aujourd'hui";
-        if (!Schedule.upcoming) return "Emploi du temps";
+        if (todayLeft) return Tr.s("Aujourd'hui");
+        if (!Schedule.upcoming) return Tr.s("Emploi du temps");
         var d = Schedule.upcoming.date, t = new Date(Schedule.now);
-        if (d.getTime() - new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime() < 2 * 86400000) return "Demain";
-        return d.toLocaleDateString(Qt.locale("fr_FR"), "dddd d MMMM").replace(/^./, c => c.toUpperCase());
+        if (d.getTime() - new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime() < 2 * 86400000) return Tr.s("Demain");
+        return d.toLocaleDateString(Tr.locale, "dddd d MMMM").replace(/^./, c => c.toUpperCase());
     }
 
     Rectangle {
@@ -63,13 +63,13 @@ PanelWindow {
                 Text { anchors.verticalCenter: parent.verticalCenter; text: w.head
                     color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
                 Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    text: Schedule.loading ? "Mise à jour…" : Schedule.error ? "Hors ligne" : ""
+                    text: Schedule.loading ? Tr.s("Mise à jour…") : Schedule.error ? Tr.s("Hors ligne") : ""
                     color: Schedule.error ? Theme.warn : Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
             }
             Text {
                 visible: w.list.length === 0
                 width: parent.width; wrapMode: Text.WordWrap
-                text: Schedule.url || Schedule.hasFile ? "Aucun cours dans les 7 prochains jours."
+                text: Schedule.url || Schedule.hasFile ? Tr.s("Aucun cours dans les 7 prochains jours.")
                     : "Télécharge ton emploi du temps (.ics) depuis l'ENT : il est importé tout seul depuis Téléchargements."
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 12
             }
@@ -77,8 +77,8 @@ PanelWindow {
             Text {
                 visible: Schedule.stale
                 width: parent.width; wrapMode: Text.WordWrap
-                text: "Ton emploi du temps s'arrête le " + new Date(Schedule.lastEnd).toLocaleDateString(Qt.locale("fr_FR"), "d MMMM")
-                      + " : retélécharge-le sur l'ENT, il sera repris tout seul."
+                text: Tr.s("Ton emploi du temps s'arrête le ") + new Date(Schedule.lastEnd).toLocaleDateString(Tr.locale, "d MMMM")
+                      + Tr.s(" : retélécharge-le sur l'ENT, il sera repris tout seul.")
                 color: Theme.warn; font.family: Theme.font; font.pixelSize: 11
             }
             Repeater {
@@ -108,7 +108,7 @@ PanelWindow {
                             text: ev.modelData.title; color: Theme.fg
                             font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
                         Text { width: parent.width; elide: Text.ElideRight; visible: text !== ""
-                            text: [ev.modelData.room, ev.now ? "en cours" : (!ev.past && w.todayLeft ? Schedule.inTime(ev.modelData.start) : "")].filter(x => x).join(" · ")
+                            text: [ev.modelData.room, ev.now ? Tr.s("en cours") : (!ev.past && w.todayLeft ? Schedule.inTime(ev.modelData.start) : "")].filter(x => x).join(" · ")
                             color: ev.now ? Theme.accent : Theme.dim; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium }
                         Text { width: parent.width; elide: Text.ElideRight; visible: text !== ""
                             text: ev.modelData.info; color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }

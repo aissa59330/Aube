@@ -25,7 +25,7 @@ Scope {
         onNotification: n => {
             var entry = {
                 nid: n.id,
-                app: n.appName || "Notification",
+                app: n.appName || Tr.s("Notification"),
                 summary: n.summary || "",
                 body: n.body || "",
                 img: n.image || (n.appIcon ? Quickshell.iconPath(n.appIcon, true) : ""),
@@ -40,7 +40,7 @@ Scope {
             root.byId[n.id] = n;
             items.insert(0, {
                 nid: n.id,
-                app: n.appName || "Notification",
+                app: n.appName || Tr.s("Notification"),
                 summary: n.summary || "",
                 body: n.body || "",
                 img: n.image || (n.appIcon ? Quickshell.iconPath(n.appIcon, true) : ""),

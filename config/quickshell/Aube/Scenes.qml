@@ -12,11 +12,11 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: sc
     readonly property var list: [
-        { id: "cours", name: "Cours", sub: "Concentration, silence",
+        { id: "cours", name: Tr.s("Cours"), sub: Tr.s("Concentration, silence"),
           icon: "M2 7l10-4 10 4-10 4zM6 9v5c0 1.7 2.7 3 6 3s6-1.3 6-3V9M22 7v6" },
-        { id: "jeu", name: "Jeu", sub: "Performance, silence",
+        { id: "jeu", name: Tr.s("Jeu"), sub: Tr.s("Performance, silence"),
           icon: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.4 1.8L9 15h6l1.6 1.8A3 3 0 0 0 22 15l-.7-6.4a4 4 0 0 0-4-3.6z" },
-        { id: "soir", name: "Soir", sub: "Lumière nuit, son 30 %",
+        { id: "soir", name: Tr.s("Soir"), sub: Tr.s("Lumière nuit, son 30 %"),
           icon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" }
     ]
     property string active: ""            // scène en cours ("" = aucune)

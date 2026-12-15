@@ -21,7 +21,7 @@ Scope {
 
     readonly property string greeting: {
         var h = new Date().getHours();
-        return h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
+        return h < 5 ? Tr.s("Bonne nuit") : h < 12 ? Tr.s("Bonjour") : h < 18 ? Tr.s("Bon après-midi") : Tr.s("Bonsoir");
     }
 
     PanelWindow {
@@ -49,7 +49,7 @@ Scope {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: new Date().toLocaleDateString(Qt.locale("fr_FR"), "dddd d MMMM")
+                text: new Date().toLocaleDateString(Tr.locale, "dddd d MMMM")
                 color: Qt.rgba(1, 1, 1, 0.6)
                 font.family: Theme.font; font.pixelSize: 15
             }

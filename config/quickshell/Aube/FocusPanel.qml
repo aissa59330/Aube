@@ -9,7 +9,7 @@ Column {
     // ── en-tête ──
     Item {
         width: parent.width; height: 32
-        Text { text: "Concentration"; anchors.verticalCenter: parent.verticalCenter; x: 4
+        Text { text: Tr.s("Concentration"); anchors.verticalCenter: parent.verticalCenter; x: 4
             color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
         Toggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             on: Focus.active; onToggled: Focus.toggle() }
@@ -28,9 +28,9 @@ Column {
             spacing: 2
             Text { text: Focus.fmt(Focus.left); color: Theme.fg
                 font.family: Theme.font; font.pixelSize: 26; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-            Text { text: Focus.pause ? "Pause"
-                       : Focus.until ? "Travail jusqu'à " + Focus.until
-                       : "Travail · séance " + (Focus.rounds + 1)
+            Text { text: Focus.pause ? Tr.s("Pause")
+                       : Focus.until ? Tr.s("Travail jusqu'à ") + Focus.until
+                       : Tr.s("Travail · séance ") + (Focus.rounds + 1)
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
         }
         Rectangle {
@@ -38,7 +38,7 @@ Column {
             height: 30; width: skipT.implicitWidth + 24; radius: 15
             color: sma.containsMouse ? Theme.win : Theme.win2
             Behavior on color { ColorAnimation { duration: Theme.fast } }
-            Text { id: skipT; anchors.centerIn: parent; text: Focus.pause ? "Reprendre" : "Pause"
+            Text { id: skipT; anchors.centerIn: parent; text: Focus.pause ? Tr.s("Reprendre") : Tr.s("Pause")
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium }
             MouseArea { id: sma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Focus.skip() }
         }
@@ -58,8 +58,8 @@ Column {
                 width: parent.width; height: 24
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: "Heure de fin"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
-                    Text { text: Focus.until ? "S'arrête seule à " + Focus.until : "La séance continue jusqu'à ce que tu l'arrêtes"
+                    Text { text: Tr.s("Heure de fin"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Text { text: Focus.until ? Tr.s("S'arrête seule à ") + Focus.until : Tr.s("La séance continue jusqu'à ce que tu l'arrêtes")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                 }
                 Toggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -143,18 +143,18 @@ Column {
     // ── durées ──
     Item {
         width: parent.width; height: 32
-        Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: "Travail"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 12 }
+        Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Travail"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 12 }
         SSeg { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             itemWidth: 51; current: Config.s.focusWork;   // 4 × 51 = 3 × 68 : les deux sélecteurs ont la même largeur onPicked: v => Config.set("focusWork", v)
             options: [{ label: "15", value: 15 }, { label: "25", value: 25 }, { label: "45", value: 45 }, { label: "60", value: 60 }] }
     }
     Item {
         width: parent.width; height: 32
-        Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: "Pause"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 12 }
+        Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Pause"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 12 }
         SSeg { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             itemWidth: 68; current: Config.s.focusBreak; onPicked: v => Config.set("focusBreak", v)
             options: [{ label: "5", value: 5 }, { label: "10", value: 10 }, { label: "15", value: 15 }] }
     }
-    Text { x: 4; text: "Durées en minutes · notifications masquées pendant le travail"
+    Text { x: 4; text: Tr.s("Durées en minutes · notifications masquées pendant le travail")
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
 }

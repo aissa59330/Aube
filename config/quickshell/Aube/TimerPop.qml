@@ -52,7 +52,7 @@ PanelWindow {
             id: col
             x: 14; y: 14; width: parent.width - 28
             spacing: 10
-            Text { text: "Minuteur"; color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
+            Text { text: Tr.s("Minuteur"); color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
 
             // ── en cours ──
             Column {
@@ -66,17 +66,17 @@ PanelWindow {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Countdown.paused ? "En pause" : "Fin à " + Qt.formatTime(new Date(Countdown.endAt), "hh:mm")
+                    text: Countdown.paused ? Tr.s("En pause") : Tr.s("Fin à ") + Qt.formatTime(new Date(Countdown.endAt), "hh:mm")
                     color: Theme.dim; font.family: Theme.font; font.pixelSize: 12
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 6
-                    SButton { primary: true; text: Countdown.paused ? "Reprendre" : "Pause"
+                    SButton { primary: true; text: Countdown.paused ? Tr.s("Reprendre") : Tr.s("Pause")
                         icon: Countdown.paused ? "M7 4l13 8-13 8z" : "M7 4h3v16H7zM14 4h3v16h-3z"
                         onClicked: Countdown.pause() }
                     SButton { text: "+1 min"; onClicked: Countdown.add(60) }
-                    SButton { text: "Arrêter"; danger: true; onClicked: { Countdown.stop(); Ui.popup = ""; } }
+                    SButton { text: Tr.s("Arrêter"); danger: true; onClicked: { Countdown.stop(); Ui.popup = ""; } }
                 }
             }
 
@@ -120,10 +120,10 @@ PanelWindow {
                         Keys.onEscapePressed: Ui.popup = ""
                         onAccepted: w.go(parseFloat(text.replace(",", ".")))
                         Text { visible: !mins.text; anchors.verticalCenter: parent.verticalCenter
-                            text: "Autre durée, en minutes"; color: Theme.dim; font: mins.font }
+                            text: Tr.s("Autre durée, en minutes"); color: Theme.dim; font: mins.font }
                     }
                 }
-                SButton { id: goBtn; primary: true; text: "Lancer"; height: 34
+                SButton { id: goBtn; primary: true; text: Tr.s("Lancer"); height: 34
                     onClicked: w.go(parseFloat(mins.text.replace(",", "."))) }
             }
             Text {

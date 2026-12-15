@@ -94,13 +94,13 @@ PanelWindow {
             x: 66; width: parent.width - 80
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            Text { text: w.ac ? "Branché sur secteur" : "Sur batterie"
+            Text { text: w.ac ? Tr.s("Branché sur secteur") : Tr.s("Sur batterie")
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.Bold }
             Text {
                 width: parent.width; elide: Text.ElideRight
                 text: Math.round(w.pct * 100) + " %"
-                    + (w.ac ? (w.dev && w.dev.state === UPowerDeviceState.FullyCharged || w.pct >= 0.995 ? " · batterie pleine"
-                                : (w.dur(w.dev ? w.dev.timeToFull : 0) ? " · pleine dans " + w.dur(w.dev.timeToFull) : " · en charge"))
+                    + (w.ac ? (w.dev && w.dev.state === UPowerDeviceState.FullyCharged || w.pct >= 0.995 ? Tr.s(" · batterie pleine")
+                                : (w.dur(w.dev ? w.dev.timeToFull : 0) ? Tr.s(" · pleine dans ") + w.dur(w.dev.timeToFull) : Tr.s(" · en charge")))
                             : (w.dur(w.dev ? w.dev.timeToEmpty : 0) ? " · environ " + w.dur(w.dev.timeToEmpty) : ""))
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 12
             }

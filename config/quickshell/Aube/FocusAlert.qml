@@ -72,15 +72,15 @@ PanelWindow {
             x: 74; width: parent.width - 90
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            Text { text: w.done ? (Focus.lastByTime ? "Séance terminée, bravo !" : "Séance terminée") : Focus.pause ? "C'est l'heure de la pause" : (Focus.rounds === 0 ? "Concentration lancée" : "On s'y remet")
+            Text { text: w.done ? (Focus.lastByTime ? Tr.s("Séance terminée, bravo !") : Tr.s("Séance terminée")) : Focus.pause ? Tr.s("C'est l'heure de la pause") : (Focus.rounds === 0 ? Tr.s("Concentration lancée") : Tr.s("On s'y remet"))
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
             Text { width: parent.width; elide: Text.ElideRight
-                text: w.done ? w.dur(Focus.lastWork) + " de travail"
+                text: w.done ? w.dur(Focus.lastWork) + Tr.s(" de travail")
                                + (Focus.lastPauses ? " · " + Focus.lastPauses + " pause" + (Focus.lastPauses > 1 ? "s" : "") : "")
-                               + " · " + w.dur(Focus.weekSecs) + " cette semaine"
-                    : Focus.pause ? Focus.breakMin + " min pour souffler · notifications réactivées"
-                    : Focus.until ? "Jusqu'à " + Focus.until + " · notifications masquées"
-                    : Focus.workMin + " min de travail · notifications masquées"
+                               + " · " + w.dur(Focus.weekSecs) + Tr.s(" cette semaine")
+                    : Focus.pause ? Focus.breakMin + Tr.s(" min pour souffler · notifications réactivées")
+                    : Focus.until ? Tr.s("Jusqu'à ") + Focus.until + Tr.s(" · notifications masquées")
+                    : Focus.workMin + Tr.s(" min de travail · notifications masquées")
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
         }
         MouseArea { anchors.fill: parent; onClicked: w.shown = false }

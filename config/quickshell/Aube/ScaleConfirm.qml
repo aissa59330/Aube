@@ -44,13 +44,13 @@ PanelWindow {
             x: 22; y: 20; width: parent.width - 44
             spacing: 14
             Text {
-                text: "Garder cet affichage ?"
+                text: Tr.s("Garder cet affichage ?")
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: 17; font.weight: Font.Bold
             }
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: Display.pending ? "Échelle passée de " + Display.label(Display.pending.prev) + " à " + Display.label(Display.pending.next)
-                                        + ". Sans réponse, l'ancienne échelle revient dans " + Display.left + " s." : ""
+                text: Display.pending ? Tr.s("Échelle passée de ") + Display.label(Display.pending.prev) + Tr.s(" à ") + Display.label(Display.pending.next)
+                                        + Tr.s(". Sans réponse, l'ancienne échelle revient dans ") + Display.left + " s." : ""
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 13
             }
             // compte à rebours
@@ -66,8 +66,8 @@ PanelWindow {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                SButton { text: "Revenir"; onClicked: Display.revert() }
-                SButton { text: "Garder"; primary: true; onClicked: Display.keep() }
+                SButton { text: Tr.s("Revenir"); onClicked: Display.revert() }
+                SButton { text: Tr.s("Garder"); primary: true; onClicked: Display.keep() }
             }
         }
     }

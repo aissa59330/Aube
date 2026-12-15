@@ -40,7 +40,7 @@ Rectangle {
         Text {
             id: ttl
             width: parent.width; elide: Text.ElideRight
-            text: Player.title || "Rien en lecture"
+            text: Player.title || Tr.s("Rien en lecture")
             color: Theme.fg
             font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold
             // nouveau morceau : le titre glisse

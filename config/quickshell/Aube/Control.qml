@@ -76,14 +76,14 @@ Scope {
     property bool audioOpen: false
     function devName(n) {
         var t = n.nickname || n.description || n.name || "";
-        return t.replace(/ Analog Stereo| Stéréo analogique| Digital Stereo.*$/g, "").replace(/^Family 17h.*HD Audio Controller/, "Haut-parleurs intégrés");
+        return t.replace(/ Analog Stereo| Stéréo analogique| Digital Stereo.*$/g, "").replace(/^Family 17h.*HD Audio Controller/, Tr.s("Haut-parleurs intégrés"));
     }
     readonly property var batt: UPower.displayDevice
 
     readonly property var profiles: ({
-        "power-saver": { name: "Économie", next: "balanced", d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.4 5.1-6" },
-        "balanced": { name: "Équilibré", next: "performance", d: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" },
-        "performance": { name: "Performance", next: "power-saver", d: "M13 2L3 14h9l-1 8 10-12h-9z" }
+        "power-saver": { name: Tr.s("Économie"), next: "balanced", d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.4 5.1-6" },
+        "balanced": { name: Tr.s("Équilibré"), next: "performance", d: "M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" },
+        "performance": { name: Tr.s("Performance"), next: "power-saver", d: "M13 2L3 14h9l-1 8 10-12h-9z" }
     })
     // tuile choisie au clavier (-1 = aucune : pas de cadre tant qu'on n'a pas appuyé sur une flèche)
     property int kIdx: -1
@@ -102,10 +102,9 @@ Scope {
     function toggleGroup(app) { var o = Object.assign({}, openApps); o[app] = !o[app]; openApps = o; }
     function ago(t) {
         var s = Math.max(0, (root.now - t) / 1000);
-        if (s < 60) return "à l'instant";
-        if (s < 3600) return "il y a " + Math.floor(s / 60) + " min";
-        if (s < 86400) return "il y a " + Math.floor(s / 3600) + " h";
-        return "il y a " + Math.floor(s / 86400) + " j";
+        if (s < 60) return Tr.s("à l'instant");
+        var v = s < 3600 ? Math.floor(s / 60) + " min" : s < 86400 ? Math.floor(s / 3600) + " h" : Math.floor(s / 86400) + (Tr.en ? " d" : " j");
+        return Tr.en ? v + " ago" : "il y a " + v;
     }
 
     // ── fenêtre ──
@@ -188,7 +187,7 @@ Scope {
                         x: 4; anchors.verticalCenter: parent.verticalCenter
                         Text { text: Qt.formatTime(clk.date, "hh:mm"); color: Theme.fg
                             font.family: Theme.font; font.pixelSize: 22; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
-                        Text { text: clk.date.toLocaleDateString(Qt.locale("fr_FR"), "dddd d MMMM"); color: Theme.dim
+                        Text { text: clk.date.toLocaleDateString(Tr.locale, "dddd d MMMM"); color: Theme.dim
                             font.family: Theme.font; font.pixelSize: 12 }
                     }
                     // batterie
@@ -215,54 +214,54 @@ Scope {
                         kbd: root.kIdx === index
                         index: 0; title: "Wi-Fi"; chevron: true
                         on: root.wifiOn && root.ssid !== ""
-                        sub: !root.wifiOn ? "Désactivé" : (root.ssid || "Non connecté")
+                        sub: !root.wifiOn ? Tr.s("Désactivé") : (root.ssid || Tr.s("Non connecté"))
                         icon: "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 19.5h.01"
                         onClicked: { root.wifiOn = !root.wifiOn; Quickshell.execDetached(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]); if (!root.wifiOn) root.ssid = ""; }
                         onMore: Ui.ccPage = "wifi"
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 1; title: "Bluetooth"; chevron: true
+                        index: 1; title: Tr.s("Bluetooth"); chevron: true
                         on: root.btOn
                         // « AirPods Pro de Aïssa » → « AirPods Pro » : le propriétaire n'apporte rien ici
-                        sub: !root.btOn ? "Désactivé" : (root.btDev ? root.btDev.replace(/\s+(de|d')\s*\S.*$/i, "") : "Activé")
+                        sub: !root.btOn ? Tr.s("Désactivé") : (root.btDev ? root.btDev.replace(/\s+(de|d')\s*\S.*$/i, "") : Tr.s("Activé"))
                         icon: "M7 7l10 10-5 5V2l5 5L7 17"
                         onClicked: if (root.adapter) root.adapter.enabled = !root.adapter.enabled
                         onMore: Ui.ccPage = "bt"
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 2; title: "Ne pas déranger"
+                        index: 2; title: Tr.s("Ne pas déranger")
                         on: Config.s.dnd
-                        sub: Config.s.dnd ? "Activé" : "Désactivé"
+                        sub: Config.s.dnd ? Tr.s("Activé") : Tr.s("Désactivé")
                         icon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
                         onClicked: Config.set("dnd", !Config.s.dnd)
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 3; title: "Lumière nuit"
+                        index: 3; title: Tr.s("Lumière nuit")
                         on: Config.s.nightLight
-                        sub: Config.s.nightLight ? Config.s.nightTemp + " K" : "Désactivée"
+                        sub: Config.s.nightLight ? Config.s.nightTemp + " K" : Tr.s("Désactivée")
                         // soleil couchant : filtre chaud (différent du thème jour/nuit)
                         icon: "M17 18a5 5 0 0 0-10 0M12 9V3M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M15 6l-3-3-3 3"
                         onClicked: Config.set("nightLight", !Config.s.nightLight)
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 4; title: "Thème"
+                        index: 4; title: Tr.s("Thème")
                         on: Theme.dark
-                        sub: (Theme.dark ? "Nuit" : "Jour") + (Config.s.themeMode === "auto" ? " · auto" : " · manuel")
+                        sub: (Theme.dark ? Tr.s("Nuit") : Tr.s("Jour")) + (Config.s.themeMode === "auto" ? " · auto" : " · manuel")
                         // cercle mi-plein : bascule jour / nuit
                         icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M12 7h4.5M12 11h6.8M12 15h6.3M12 19h3.5"
                         onClicked: Quickshell.execDetached(["sh", Quickshell.env("HOME") + "/.local/bin/aube-theme", "toggle"])
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 5; title: "Énergie"
+                        index: 5; title: Tr.s("Énergie")
                         readonly property var p: root.profiles[root.profile] || root.profiles["balanced"]
                         on: root.profile === "performance"
                         // on dit pourquoi on est en économie quand c'est le mode éco automatique
-                        sub: Eco.active ? (Eco.forced ? "Éco · forcé" : "Éco auto · batterie basse") : p.name
+                        sub: Eco.active ? (Eco.forced ? Tr.s("Éco · forcé") : Tr.s("Éco auto · batterie basse")) : p.name
                         icon: p.d
                         // en mode éco auto, un clic en sort (jusqu'au prochain débranchement)
                         onClicked: { if (Eco.active) { Eco.dismiss(); return; }
@@ -270,10 +269,10 @@ Scope {
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 6; title: Focus.active && Focus.pause ? "Pause" : "Concentration"; chevron: true
+                        index: 6; title: Focus.active && Focus.pause ? Tr.s("Pause") : Tr.s("Concentration"); chevron: true
                         on: Focus.active
                         sub: Focus.active ? Focus.fmt(Focus.left) + (Focus.until && !Focus.pause ? " · " + Focus.until : "")
-                           : (Focus.until ? "Jusqu'à " + Focus.until : Focus.workMin + " min")
+                           : (Focus.until ? Tr.s("Jusqu'à ") + Focus.until : Focus.workMin + " min")
                         onMore: Ui.ccPage = "focus"
                         icon: Focus.active && Focus.pause ? "M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v3M10 2v3M14 2v3"
                             : "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
@@ -281,10 +280,10 @@ Scope {
                     }
                     CcTile {
                         kbd: root.kIdx === index
-                        index: 7; title: "Ancrer"; chevron: false
-                        sub: "Placer la fenêtre"
+                        index: 7; title: Tr.s("Ancrer"); chevron: false
+                        sub: Tr.s("Placer la fenêtre")
                         icon: "M3 4h8v16H3zM13 4h8v7h-8zM13 13h8v7h-8z"
-                        onClicked: { Ui.popup = ""; Quickshell.execDetached(["qs", "-c", "Aube", "ipc", "call", "snap", "toggle"]); }
+                        onClicked: { Ui.popup = ""; Quickshell.execDetached(["qs", "-c", Tr.s("Aube"), "ipc", "call", "snap", "toggle"]); }
                     }
                 }
 
@@ -316,7 +315,7 @@ Scope {
                                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
                                     // au survol : ce que la scène change ; active : comment l'annuler
                                     Text { width: parent.width; elide: Text.ElideRight
-                                        text: scn.on ? (scma.containsMouse ? "Annuler" : "Active") : (scma.containsMouse ? scn.modelData.sub : "Scène")
+                                        text: scn.on ? (scma.containsMouse ? Tr.s("Annuler") : Tr.s("Active")) : (scma.containsMouse ? scn.modelData.sub : Tr.s("Scène"))
                                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 10 }
                                 }
                             }
@@ -377,7 +376,7 @@ Scope {
                             spacing: 2
                             Repeater {
                                 model: [{ t: "SORTIE", list: root.outs, cur: root.sink, sink: true },
-                                        { t: "ENTRÉE", list: root.ins, cur: root.source, sink: false }]
+                                        { t: Tr.s("ENTRÉE"), list: root.ins, cur: root.source, sink: false }]
                                 Column {
                                     required property var modelData
                                     readonly property var grp: modelData
@@ -385,7 +384,7 @@ Scope {
                                     spacing: 2
                                     Text { text: grp.t; leftPadding: 2; topPadding: 4; bottomPadding: 2; color: Theme.dim
                                         font.family: Theme.font; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 0.8 }
-                                    Text { visible: grp.list.length === 0; text: "Aucun périphérique"; leftPadding: 2; color: Theme.dim
+                                    Text { visible: grp.list.length === 0; text: Tr.s("Aucun périphérique"); leftPadding: 2; color: Theme.dim
                                         font.family: Theme.font; font.pixelSize: 12 }
                                     Repeater {
                                         model: grp.list
@@ -438,12 +437,12 @@ Scope {
                 // ── notifications ──
                 Item {
                     width: parent.width; height: 22
-                    Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: "Notifications"
+                    Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Notifications")
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold }
                     Text {
                         visible: Ui.history.count > 0
                         anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-                        text: "Tout effacer"
+                        text: Tr.s("Tout effacer")
                         color: clr.containsMouse ? Theme.accent : Theme.dim
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
@@ -461,7 +460,7 @@ Scope {
                         spacing: 4
                         Icon { anchors.horizontalCenter: parent.horizontalCenter; size: 18; color: Theme.dim
                             d: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" }
-                        Text { text: "Aucune notification"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
+                        Text { text: Tr.s("Aucune notification"); color: Theme.dim; font.family: Theme.font; font.pixelSize: 12 }
                     }
                     ListView {
                         id: hist
@@ -563,7 +562,7 @@ Scope {
                                 color: gma.containsMouse ? Theme.accent : Theme.soft
                                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                                 Text { id: gT; anchors.centerIn: parent
-                                    text: hn.open ? "Replier" : "+" + (hn.grp.count - 1)
+                                    text: hn.open ? Tr.s("Replier") : "+" + (hn.grp.count - 1)
                                     color: gma.containsMouse ? "#ffffff" : Theme.accent
                                     font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Bold }
                                 MouseArea { id: gma; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -586,9 +585,9 @@ Scope {
                         spacing: 6
                         Repeater {
                             model: [
-                                { d: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", tip: "Réglages", a: 0 },
-                                { d: "M6 11h12v10H6zM8 11V7a4 4 0 1 1 8 0v4", tip: "Verrouiller", a: 1 },
-                                { d: "M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0", tip: "Éteindre…", a: 2 }
+                                { d: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", tip: Tr.s("Réglages"), a: 0 },
+                                { d: "M6 11h12v10H6zM8 11V7a4 4 0 1 1 8 0v4", tip: Tr.s("Verrouiller"), a: 1 },
+                                { d: "M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0", tip: Tr.s("Éteindre…"), a: 2 }
                             ]
                             Rectangle {
                                 required property var modelData
@@ -617,16 +616,16 @@ Scope {
                         spacing: 6
                         opacity: power.ask ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: Theme.ms(200) } }
-                        SButton { text: "Veille"; icon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
+                        SButton { text: Tr.s("Veille"); icon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
                             onClicked: { Ui.popup = ""; Quickshell.execDetached(["systemctl", "suspend"]); } }
-                        SButton { text: "Redémarrer"; icon: "M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"
+                        SButton { text: Tr.s("Redémarrer"); icon: "M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"
                             onClicked: Quickshell.execDetached(["systemctl", "reboot"]) }
-                        SButton { text: "Éteindre"; danger: true; primary: true; icon: "M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"
+                        SButton { text: Tr.s("Éteindre"); danger: true; primary: true; icon: "M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"
                             onClicked: Quickshell.execDetached(["systemctl", "poweroff"]) }
                     }
                     Text {
                         x: 4; y: 9
-                        text: power.ask ? "Que voulez-vous faire ?" : (Quickshell.env("USER") || "")
+                        text: power.ask ? Tr.s("Que voulez-vous faire ?") : (Quickshell.env("USER") || "")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 12
                     }
                 }
@@ -651,7 +650,7 @@ Scope {
                         id: back
                         anchors.centerIn: parent; spacing: 6
                         Icon { anchors.verticalCenter: parent.verticalCenter; size: 14; color: Theme.dim; d: "M15 18l-6-6 6-6" }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Centre de contrôle"; color: Theme.dim
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Centre de contrôle"); color: Theme.dim
                             font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium }
                     }
                     MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Ui.ccPage = "" }

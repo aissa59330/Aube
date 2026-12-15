@@ -33,13 +33,13 @@ Column {
     Text {
         visible: !Net.wifiOn
         width: parent.width; leftPadding: 4; topPadding: 4; bottomPadding: 8
-        text: "Le Wi-Fi est désactivé."; color: Theme.dim
+        text: Tr.s("Le Wi-Fi est désactivé."); color: Theme.dim
         font.family: Theme.font; font.pixelSize: 13
     }
     Text {
         visible: Net.wifiOn && Net.netModel.count === 0
         width: parent.width; leftPadding: 4; topPadding: 4; bottomPadding: 8
-        text: "Recherche des réseaux…"; color: Theme.dim
+        text: Tr.s("Recherche des réseaux…"); color: Theme.dim
         font.family: Theme.font; font.pixelSize: 13
     }
 
@@ -96,8 +96,8 @@ Column {
                     }
                     Text {
                         visible: text !== ""
-                        text: Net.wifiBusy === nrow.modelData.ssid ? "Connexion…"
-                            : nrow.modelData.active ? "Connecté" : (nrow.modelData.saved ? "Enregistré" : "")
+                        text: Net.wifiBusy === nrow.modelData.ssid ? Tr.s("Connexion…")
+                            : nrow.modelData.active ? Tr.s("Connecté") : (nrow.modelData.saved ? Tr.s("Enregistré") : "")
                         color: nrow.modelData.active ? Theme.accent : Theme.dim
                         font.family: Theme.font; font.pixelSize: 11
                     }
@@ -109,7 +109,7 @@ Column {
                     spacing: 4
                     Icon { anchors.verticalCenter: parent.verticalCenter; size: 12; color: Theme.warn
                         d: "M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 6.6-1.6" }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: "Ouvert"; color: Theme.warn
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Ouvert"); color: Theme.warn
                         font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium }
                 }
                 MouseArea { id: nma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -130,14 +130,14 @@ Column {
                         onVisibleChanged: if (visible) { text = ""; forceActiveFocus(); }
                         Keys.onReturnPressed: if (text.length) Net.connectWithPass(nrow.modelData.ssid, text)
                         Keys.onEscapePressed: Net.askPass = ""
-                        Text { visible: !pw.text; text: "Mot de passe"; color: Theme.dim; font: pw.font }
+                        Text { visible: !pw.text; text: Tr.s("Mot de passe"); color: Theme.dim; font: pw.font }
                     }
                 }
                 Rectangle {
                     anchors.right: parent.right; anchors.rightMargin: 6; y: 6
                     width: 80; height: 34; radius: 9
                     color: pw.text.length ? Theme.accent : Theme.win2
-                    Text { anchors.centerIn: parent; text: "Rejoindre"
+                    Text { anchors.centerIn: parent; text: Tr.s("Rejoindre")
                            color: pw.text.length ? "#ffffff" : Theme.dim
                            font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor

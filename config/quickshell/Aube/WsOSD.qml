@@ -80,15 +80,15 @@ Variants {
                 clip: true
                 property int last: w.ws
                 property bool fwd: true
-                property string a: "Bureau " + w.ws
+                property string a: Tr.s("Bureau ") + w.ws
                 property string b: ""
                 Connections {
                     target: w
                     function onWsChanged() {
                         num.fwd = w.ws > num.last;
-                        num.b = "Bureau " + num.last;
+                        num.b = Tr.s("Bureau ") + num.last;
                         num.last = w.ws;
-                        num.a = "Bureau " + w.ws;
+                        num.a = Tr.s("Bureau ") + w.ws;
                         roll.restart();
                     }
                 }

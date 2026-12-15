@@ -276,7 +276,7 @@ Scope {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: card.wins.length === 0 ? "Vide" : card.wins.length + (card.wins.length > 1 ? " fenêtres" : " fenêtre")
+                            text: card.wins.length === 0 ? Tr.s("Vide") : card.wins.length + (card.wins.length > 1 ? Tr.s(" fenêtres") : Tr.s(" fenêtre"))
                             color: Qt.rgba(1, 1, 1, 0.85)
                             font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
                         }
@@ -341,7 +341,7 @@ Scope {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom; anchors.bottomMargin: 34
-            text: "Clic : aller au bureau  ·  Glisser une fenêtre : la déplacer  ·  Échap : fermer"
+            text: Tr.s("Clic : aller au bureau  ·  Glisser une fenêtre : la déplacer  ·  Échap : fermer")
             color: Qt.rgba(1, 1, 1, 0.55)
             opacity: 1 - win.z
             font.family: Theme.font; font.pixelSize: 12

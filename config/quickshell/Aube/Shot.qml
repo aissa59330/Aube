@@ -119,7 +119,7 @@ Scope {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Capture enregistrée · copiée"
+                    text: Tr.s("Capture enregistrée · copiée")
                     color: Theme.fg
                     font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
                 }

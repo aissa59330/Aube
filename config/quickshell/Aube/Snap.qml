@@ -14,12 +14,12 @@ Scope {
 
     // chaque disposition : une liste de zones [x, y, l, h] en fractions de l'écran
     readonly property var layouts: [
-        { n: "Moitiés", z: [["gauche", 0, 0, .5, 1], ["droite", .5, 0, .5, 1]] },
-        { n: "Quarts", z: [["hg", 0, 0, .5, .5], ["hd", .5, 0, .5, .5], ["bg", 0, .5, .5, .5], ["bd", .5, .5, .5, .5]] },
-        { n: "Tiers", z: [["tiers-g", 0, 0, 1/3, 1], ["tiers-c", 1/3, 0, 1/3, 1], ["tiers-d", 2/3, 0, 1/3, 1]] },
-        { n: "Haut / bas", z: [["haut", 0, 0, 1, .5], ["bas", 0, .5, 1, .5]] },
-        { n: "Centre", z: [["centre", .15, .1, .7, .8]] },
-        { n: "Plein écran", z: [["plein", 0, 0, 1, 1]] }
+        { n: Tr.s("Moitiés"), z: [["gauche", 0, 0, .5, 1], ["droite", .5, 0, .5, 1]] },
+        { n: Tr.s("Quarts"), z: [["hg", 0, 0, .5, .5], ["hd", .5, 0, .5, .5], ["bg", 0, .5, .5, .5], ["bd", .5, .5, .5, .5]] },
+        { n: Tr.s("Tiers"), z: [["tiers-g", 0, 0, 1/3, 1], ["tiers-c", 1/3, 0, 1/3, 1], ["tiers-d", 2/3, 0, 1/3, 1]] },
+        { n: Tr.s("Haut / bas"), z: [["haut", 0, 0, 1, .5], ["bas", 0, .5, 1, .5]] },
+        { n: Tr.s("Centre"), z: [["centre", .15, .1, .7, .8]] },
+        { n: Tr.s("Plein écran"), z: [["plein", 0, 0, 1, 1]] }
     ]
     // toutes les zones à la suite (pour le clavier)
     readonly property var flat: {
@@ -109,7 +109,7 @@ Scope {
 
                 Item {
                     width: parent.width; height: 20
-                    Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: "Ancrer la fenêtre"
+                    Text { x: 4; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Ancrer la fenêtre")
                         color: Theme.fg; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.Bold }
                     Text { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 160; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
@@ -187,13 +187,13 @@ Scope {
                         height: 30; width: tl.implicitWidth + 28; radius: 15
                         color: on ? Theme.accent : Theme.win2
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
-                        Text { id: tl; anchors.centerIn: parent; text: "Remettre en mosaïque"
+                        Text { id: tl; anchors.centerIn: parent; text: Tr.s("Remettre en mosaïque")
                             color: tileBtn.on ? "#ffffff" : Theme.fg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium }
                         MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: root.apply("mosaique") }
                     }
                     Text { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-                        text: "1-9 · flèches · Entrée · SUPER+CTRL+flèches"
+                        text: Tr.s("1-9 · flèches · Entrée · SUPER+CTRL+flèches")
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11 }
                 }
             }
