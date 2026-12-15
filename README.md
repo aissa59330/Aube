@@ -1,9 +1,12 @@
 <div align="center">
 
+🇬🇧 **English** | [🇫🇷 Français](README.fr.md)
+
 # 🌄 Aube
 
-**Un bureau calme qui suit le soleil.**
-*Hyprland · Quickshell · Arch Linux*
+**A calm desktop that follows the sun.**
+
+*Requires Hyprland 0.56+ (Lua config) and Quickshell 0.3+ — Arch Linux*
 
 <br>
 
@@ -12,75 +15,79 @@
 [![Quickshell](https://img.shields.io/badge/Quickshell-0.3+-8ea2ff?style=for-the-badge&logo=qt&logoColor=white)](https://quickshell.org)
 <br>
 [![Stars](https://img.shields.io/github/stars/aissa59330/aube?style=for-the-badge&color=c46fb0&labelColor=141824)](https://github.com/aissa59330/aube/stargazers)
-[![Dernier commit](https://img.shields.io/github/last-commit/aissa59330/aube?style=for-the-badge&color=5b6ee1&labelColor=141824&label=mis%20%C3%A0%20jour)](https://github.com/aissa59330/aube/commits/main)
-[![Taille](https://img.shields.io/github/repo-size/aissa59330/aube?style=for-the-badge&color=8ea2ff&labelColor=141824&label=taille)](https://github.com/aissa59330/aube)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-86d3a3?style=for-the-badge&labelColor=141824)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/aissa59330/aube?style=for-the-badge&color=5b6ee1&labelColor=141824)](https://github.com/aissa59330/aube/commits/main)
+[![MIT License](https://img.shields.io/badge/license-MIT-86d3a3?style=for-the-badge&labelColor=141824)](LICENSE)
 
 <br>
 
-![Aube, jour et nuit](screenshots/banniere.png)
+<!-- DEMO: screenshots/demo.gif — 10 to 15 s, 1280 px wide, under 8 MB.
+     Show: kitty, the launcher and the control center opening, then the day → night switch.
+     Generate it with tools/record-demo.sh, then uncomment the next line. -->
+<!-- ![Aube in action](screenshots/demo.gif) -->
 
-[**Installation**](#2-installation) · [**Galerie**](#-galerie) · [**Raccourcis**](#4-raccourcis-clavier) · [**Personnalisation**](#6-personnalisation) · [**Dépannage**](#9-dépannage)
+![Aube, day and night](screenshots/banniere.png)
+
+[**Install**](#2-install) · [**Gallery**](#-gallery) · [**Shortcuts**](#4-keyboard-shortcuts) · [**Customize**](#6-customize) · [**Uninstall**](#8-uninstall) · [**Troubleshooting**](#9-troubleshooting)
 
 </div>
 
 ---
 
-## ✨ Fonctionnalités
+## ✨ Features
 
-- 🌗 **Jour / nuit automatique** : à 8 h et 19 h, tout le bureau change (barre, fond, terminal, applis GTK, verrouillage)
-- 🫧 **Barre fine flottante** avec flou, bureaux, horloge, Wi-Fi, Bluetooth, son et batterie
-- 🔍 **Lanceur** : applis, calculatrice intégrée et recherche de fichiers
-- 📋 **Presse-papiers** avec historique
-- 🎛️ **Centre de contrôle** : Wi-Fi, Bluetooth, ne pas déranger, lumière nocturne, profils d'énergie, son, luminosité
-- ⚙️ **Réglages graphiques** : accent, police, fond, barre, animations, verrouillage, échelle d'écran… sans toucher un fichier
-- 🎨 **6 couleurs d'accent** : Pervenche, Lagon, Sauge, Ambre, Rose, Graphite
-- 🪟 **Ancrage des fenêtres**, vue d'ensemble des bureaux, ALT+TAB
-- 🎯 **Mode concentration** avec rappels de pause, heure de fin et résumé de séance
-- 🎬 **Scènes en un clic** : Cours, Jeu, Soir (un second clic remet tout comme avant)
-- ⏱️ **Minuteur** à côté de l'heure (clic droit sur l'heure)
-- 📅 **Emploi du temps** dans la barre : prochain cours, salle, temps restant du cours
-- 🎮 **Carte NVIDIA automatique** pour les applis gourmandes (portables hybrides)
-- 🔒 **Écran de verrouillage** assorti au thème
-- 🔋 **Mode éco** automatique sur batterie
-- 🌀 **Animations à ressort** douces
+- 🌗 **Automatic day / night**: at 8 am and 7 pm the whole desktop switches (bar, wallpaper, terminal, GTK apps, lock screen)
+- 🫧 **Slim floating bar** with blur, workspaces, clock, Wi-Fi, Bluetooth, sound and battery
+- 🔍 **Launcher**: apps, built-in calculator and file search
+- 📋 **Clipboard** with history
+- 🎛️ **Control center**: Wi-Fi, Bluetooth, do not disturb, night light, power profiles, sound, brightness
+- ⚙️ **Settings app** with search: accent, font, wallpaper, bar, animations, lock screen, display scaling… no file to edit
+- 🌍 **English or French interface** (follows your system, or pick one)
+- 🎨 **6 accent colors**: Periwinkle, Lagoon, Sage, Amber, Rose, Graphite
+- 🪟 **Window snapping**, workspace overview, ALT+TAB
+- 🎯 **Focus mode** with break reminders, end time and a session summary
+- 🎬 **One-click scenes**: Class, Gaming, Evening (click again to undo everything)
+- ⏱️ **Timer** next to the clock (right-click the clock)
+- 📅 **Timetable** in the bar from any iCal link: next class, room, time left
+- 🎮 **Automatic NVIDIA offload** for heavy apps on hybrid laptops
+- 🔒 **Lock screen** that matches the theme
+- 🔋 **Automatic eco mode** on battery
+- 🌀 **Soft spring animations**
 
-## 📸 Galerie
+## 📸 Gallery
 
-| Jour | Nuit |
+| Day | Night |
 |---|---|
-| ![Bureau jour](screenshots/jour-bureau.png) | ![Bureau nuit](screenshots/nuit-bureau.png) |
-| ![Lanceur jour](screenshots/jour-lanceur.png) | ![Lanceur nuit](screenshots/nuit-lanceur.png) |
-| ![Centre de contrôle jour](screenshots/jour-centre-controle.png) | ![Centre de contrôle nuit](screenshots/nuit-centre-controle.png) |
-| ![Réglages jour](screenshots/jour-reglages.png) | ![Réglages nuit](screenshots/nuit-reglages.png) |
+| ![Desktop, day](screenshots/jour-bureau.png) | ![Desktop, night](screenshots/nuit-bureau.png) |
+| ![Launcher, day](screenshots/jour-lanceur.png) | ![Launcher, night](screenshots/nuit-lanceur.png) |
+| ![Control center, day](screenshots/jour-centre-controle.png) | ![Control center, night](screenshots/nuit-centre-controle.png) |
+| ![Settings, day](screenshots/jour-reglages.png) | ![Settings, night](screenshots/nuit-reglages.png) |
 
 ---
 
-## Sommaire
+## Contents
 
-1. [Prérequis](#1-prérequis)
-2. [Installation](#2-installation)
-3. [Premier démarrage](#3-premier-démarrage)
-4. [Raccourcis clavier](#4-raccourcis-clavier)
-5. [Utilisation](#5-utilisation)
-6. [Personnalisation](#6-personnalisation)
-7. [Mise à jour](#7-mise-à-jour)
-8. [Désinstaller / revenir en arrière](#8-désinstaller--revenir-en-arrière)
-9. [Dépannage](#9-dépannage)
-10. [Contenu du dépôt](#10-contenu-du-dépôt)
+1. [Requirements](#1-requirements)
+2. [Install](#2-install)
+3. [First start](#3-first-start)
+4. [Keyboard shortcuts](#4-keyboard-shortcuts)
+5. [Everyday use](#5-everyday-use)
+6. [Customize](#6-customize)
+7. [Update](#7-update)
+8. [Uninstall](#8-uninstall)
+9. [Troubleshooting](#9-troubleshooting)
+10. [What's in the repo](#10-whats-in-the-repo)
 
 ---
 
-## 1. Prérequis
+## 1. Requirements
 
-- **Arch Linux** à jour (`sudo pacman -Syu`)
-- Un utilisateur normal avec `sudo`
-- `git` : `sudo pacman -S --needed git`
-- Clavier **AZERTY** par défaut (voir [Clavier QWERTY](#clavier-qwerty))
+- An up-to-date **Arch Linux** (`sudo pacman -Syu`)
+- A regular user with `sudo`
+- `git`: `sudo pacman -S --needed git`
 
-Versions minimales : **Hyprland 0.56** (config en Lua) et **Quickshell 0.3**. Les deux sont dans les dépôts officiels.
+Minimum versions: **Hyprland 0.56** (Lua config) and **Quickshell 0.3**. Both are in the official repos, and the installer checks them.
 
-## 2. Installation
+## 2. Install
 
 ```bash
 git clone https://github.com/aissa59330/aube.git
@@ -88,147 +95,141 @@ cd aube
 ./install.sh
 ```
 
-| Option | Effet |
+| Option | What it does |
 |---|---|
-| `-y` | ne pose aucune question |
-| `--no-deps` | ne touche pas aux paquets (copie seulement le thème) |
+| `-y` | asks no questions |
+| `--no-deps` | leaves packages alone (only copies the theme) |
+| `--azerty` / `--qwerty` | forces the keyboard layout (detected otherwise) |
 
-### Ce que fait le script
+### What the script does
 
-1. Installe les paquets nécessaires avec `pacman` (Hyprland, Quickshell, kitty, polices…)
-2. Propose d'activer `power-profiles-daemon` et `bluetooth`
-3. **Sauvegarde** ta config actuelle dans `~/.config/aube-backup-<date>/`
-4. Copie le thème :
+1. Installs the packages it needs with `pacman` (Hyprland, Quickshell, kitty, fonts…)
+2. Checks the Hyprland and Quickshell versions
+3. Detects your keyboard (AZERTY or QWERTY) for the workspace shortcuts
+4. **Backs up** your current config to `~/.config/aube-backup-<date>/`
+5. Copies the theme:
 
-| Élément | Destination |
+| What | Where |
 |---|---|
-| Shell Quickshell | `~/.config/quickshell/Aube/` |
+| Quickshell shell | `~/.config/quickshell/Aube/` |
 | Hyprland | `~/.config/hypr/hyprland.lua`, `hypridle.conf` |
-| Réglages | `~/.config/aube/` (jamais écrasés s'ils existent) |
-| Terminal / invite | `~/.config/kitty/kitty.conf`, `~/.config/starship.toml` |
-| Scripts | `~/.local/bin/aube-*`, `mac-*` |
-| Fonds d'écran | `~/Pictures/Wallpapers/` |
+| Settings | `~/.config/aube/` (never overwritten if they exist) |
+| Terminal / prompt | `~/.config/kitty/kitty.conf`, `~/.config/starship.toml` |
+| Scripts | `~/.local/bin/aube-*` |
+| Wallpapers | `~/Pictures/Wallpapers/` |
 
-> Le nom interne du thème est `Aube` (commande `qs -c Aube`, scripts `aube-*`). C'est normal.
+## 3. First start
 
-## 3. Premier démarrage
+1. Log out.
+2. In your login manager, pick the **Hyprland** session.
+   No login manager? Type `Hyprland` in the TTY after logging in.
+3. The bar shows up at the top. Press `SUPER + I` to open **Settings**.
 
-1. Déconnecte-toi.
-2. Dans ton gestionnaire de connexion, choisis la session **Hyprland**.
-   Sans gestionnaire de connexion : tape `Hyprland` dans le TTY après t'être connecté.
-3. La barre apparaît en haut. Appuie sur `SUPER + I` pour ouvrir les **Réglages**.
-
-Pour l'invite starship dans le terminal, ajoute à la fin de `~/.bashrc` :
+For the starship prompt in the terminal, add this at the end of `~/.bashrc`:
 
 ```bash
 eval "$(starship init bash)"
 ```
 
-## 4. Raccourcis clavier
+## 4. Keyboard shortcuts
 
-`SUPER` = touche Windows.
+`SUPER` = the Windows key.
 
 ### Shell
 
-| Touche | Action |
+| Keys | Action |
 |---|---|
-| `SUPER + Espace` / `SUPER + D` / `SUPER + R` | Lanceur |
-| `SUPER + V` | Presse-papiers |
-| `SUPER + N` | Centre de contrôle |
-| `SUPER + I` | Réglages |
-| `SUPER + TAB` | Vue d'ensemble des bureaux |
-| `SUPER + SHIFT + T` | Basculer jour / nuit |
-| `SUPER + O` | Mode concentration |
-| `SUPER + L` | Verrouiller l'écran |
+| `SUPER + Space` / `SUPER + D` / `SUPER + R` | Launcher |
+| `SUPER + V` | Clipboard |
+| `SUPER + N` | Control center |
+| `SUPER + I` | Settings |
+| `SUPER + TAB` | Workspace overview |
+| `SUPER + SHIFT + T` | Toggle day / night |
+| `SUPER + O` | Focus mode |
+| `SUPER + L` | Lock screen |
 
-### Fenêtres
+### Windows
 
-| Touche | Action |
+| Keys | Action |
 |---|---|
-| `SUPER + Q` / `SUPER + Entrée` | Terminal (kitty) |
-| `SUPER + E` | Fichiers (Nautilus) |
-| `SUPER + C` | Fermer la fenêtre |
-| `SUPER + F` | Agrandir |
-| `SUPER + SHIFT + F` | Plein écran |
-| `SUPER + SHIFT + V` | Fenêtre flottante |
-| `SUPER + M` / `SUPER + SHIFT + M` | Réduire / ramener |
-| `SUPER + Z` | Ancrer la fenêtre (menu) |
-| `SUPER + CTRL + flèches` | Ancrer à gauche / droite / haut / bas |
-| `SUPER + flèches` | Changer de fenêtre |
-| `ALT + TAB` | Fenêtre précédente |
-| `SUPER + clic gauche / droit` | Déplacer / redimensionner |
+| `SUPER + Q` / `SUPER + Enter` | Terminal (kitty) |
+| `SUPER + E` | Files (Nautilus) |
+| `SUPER + C` | Close window |
+| `SUPER + F` | Maximize |
+| `SUPER + SHIFT + F` | Full screen |
+| `SUPER + SHIFT + V` | Floating window |
+| `SUPER + M` / `SUPER + SHIFT + M` | Minimize / bring back |
+| `SUPER + Z` | Snap window (menu) |
+| `SUPER + CTRL + arrows` | Snap left / right / top / bottom |
+| `SUPER + arrows` | Move focus |
+| `ALT + TAB` | Previous window |
+| `SUPER + left / right click` | Move / resize |
 
-### Bureaux
+### Workspaces
 
-| Touche | Action |
+| Keys | Action |
 |---|---|
-| `SUPER + & é " ' ( - è _ ç à` | Aller au bureau 1 à 10 |
-| `SUPER + SHIFT + (même touche)` | Envoyer la fenêtre sur ce bureau |
-| `SUPER + S` | Bureau caché « magic » |
-| `SUPER + molette` | Bureau suivant / précédent |
+| QWERTY: `SUPER + 1 … 0` | Go to workspace 1 to 10 |
+| AZERTY: `SUPER + & é " ' ( - è _ ç à` | Go to workspace 1 to 10 |
+| `SUPER + SHIFT + (same key)` | Send the window to that workspace |
+| `SUPER + S` | Hidden "magic" workspace |
+| `SUPER + scroll` | Next / previous workspace |
 
-### Divers
+The keys follow the layout picked in Settings › Keyboard and mouse, live.
 
-| Touche | Action |
+### Other
+
+| Keys | Action |
 |---|---|
-| `Impr` | Capture d'une zone |
-| `SHIFT + Impr` | Capture de l'écran |
-| `SUPER + SHIFT + ALT + Q` | Quitter Hyprland |
+| `Print` | Capture an area |
+| `SHIFT + Print` | Capture the screen |
+| `SUPER + SHIFT + ALT + Q` | Quit Hyprland |
 
-Captures enregistrées dans `~/Pictures/Screenshots/`.
+Screenshots go to `~/Pictures/Screenshots/`.
 
-## 5. Utilisation
+## 5. Everyday use
 
-- **Lanceur** : tape le nom d'une appli, un calcul (`12*8`) ou `/` pour chercher un fichier.
-- **Jour / nuit** : automatique à 8 h et 19 h. Dans Réglages › Apparence tu peux forcer *Jour* ou *Nuit*.
-  Le changement s'applique à la barre, au fond d'écran, à kitty, aux applis GTK et à l'écran de verrouillage.
-- **Minuteur** : clic droit sur l'heure. Dans la barre, clic milieu = pause, molette = ± 1 min.
-- **Emploi du temps** : colle un lien iCal dans Réglages › Barre et notifications, ou télécharge le `.ics` de ton ENT
-  (`Edt*.ics` dans Téléchargements est repris tout seul).
-  Étudiant UPHF : choisis « UPHF » dans la même page, entre ton identifiant et ton mot de passe ENT.
-  Le mot de passe est rangé chiffré dans le trousseau du système (jamais dans un fichier) ;
-  l'emploi du temps se met à jour chaque matin.
-- **Mise en veille** : écran assombri à 4 min 30, verrouillé à 5 min, éteint à 5 min 30, veille à 15 min (sur batterie seulement).
+- **Launcher**: type an app name, some math (`12*8`) or `/` to search files.
+- **Day / night**: automatic at 8 am and 7 pm. In Settings › Appearance you can force *Day* or *Night*.
+- **Language**: Settings › Appearance › Language (Auto, Français, English).
+- **Timer**: right-click the clock. In the bar, middle-click = pause, scroll = ± 1 min.
+- **Timetable**: paste an iCal link in Settings › Bar and notifications. During a class, the time left shows next to the clock.
+- **Sleep**: screen dims at 4:30, locks at 5:00, turns off at 5:30, suspends at 15 min (on battery only).
 
-## 6. Personnalisation
+## 6. Customize
 
-Presque tout se règle dans la fenêtre **Réglages** (`SUPER + I`) : couleur d'accent, police, fond d'écran, barre, animations, écran de verrouillage, mise à l'échelle…
-Ces choix sont enregistrés dans `~/.config/aube/settings.json` et `~/.config/aube/hypr.lua`.
+Almost everything lives in the **Settings** window (`SUPER + I`, `Ctrl+F` to search): accent color, font, wallpaper, bar, animations, lock screen, scaling…
+Your choices are saved in `~/.config/aube/settings.json` and `~/.config/aube/hypr.lua`.
 
-### Écrans
+### Screens
 
-Mets ta config d'écrans dans `~/.config/hypr/monitors.lua`, par exemple :
+Put your monitor setup in `~/.config/hypr/monitors.lua`, for example:
 
 ```lua
 hl.monitor({ output = "eDP-1",    mode = "1920x1080@60", position = "0x0",    scale = 1 })
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1920x0", scale = 1 })
 ```
 
-Liste tes écrans avec `hyprctl monitors`. Sans ce fichier, Hyprland choisit tout seul.
+List your screens with `hyprctl monitors`. Without this file, Hyprland picks for you.
 
-### Clavier QWERTY
+### Keyboard
 
-1. Dans Réglages › Clavier et souris, choisis la disposition `us` (ou remplace `kb_layout = "fr"` dans `~/.config/aube/hypr.lua`).
-2. Dans `~/.config/hypr/hyprland.lua`, remplace la liste `local azerty = { ... }` par :
+Settings › Keyboard and mouse › Layout (FR, US, BE, CH, CA). Workspace shortcuts follow automatically.
 
-```lua
-local azerty = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }
-```
+### Wallpaper
 
-### Fond d'écran
+Pick one in Settings › Appearance. Otherwise the `mountains-jour.png` / `mountains-nuit.png` wallpapers are used.
 
-Choisis-le dans Réglages › Apparence. Sinon, les fonds `mountains-jour.png` / `mountains-nuit.png` sont utilisés.
+### Default apps
 
-### Applis par défaut
-
-En haut de `~/.config/hypr/hyprland.lua` :
+At the top of `~/.config/hypr/hyprland.lua`:
 
 ```lua
 local terminal    = "kitty"
 local fileManager = "nautilus"
 ```
 
-## 7. Mise à jour
+## 7. Update
 
 ```bash
 cd aube
@@ -236,68 +237,60 @@ git pull
 ./install.sh --no-deps
 ```
 
-Tes réglages (`~/.config/aube/`) sont conservés.
+Your settings (`~/.config/aube/`) are kept.
 
-## 8. Désinstaller / revenir en arrière
-
-Ta config d'avant est dans `~/.config/aube-backup-<date>/`. Pour la remettre :
+## 8. Uninstall
 
 ```bash
-B=~/.config/aube-backup-<date>     # remplace <date>
-cp -r "$B"/. ~/.config/
+./uninstall.sh
 ```
 
-Pour supprimer le thème :
+It removes the theme files and offers to restore your last backup (`~/.config/aube-backup-<date>/`).
+Use `-y` to skip questions, `--purge-deps` to also offer removing the packages Aube installed.
 
-```bash
-rm -rf ~/.config/quickshell/Aube ~/.config/aube
-rm -f ~/.local/bin/aube-* ~/.local/bin/aube-dpms ~/.local/bin/aube-suspend ~/.local/bin/aube-unminimize ~/.local/bin/mountains-wallpaper.py
-```
+## 9. Troubleshooting
 
-## 9. Dépannage
-
-| Problème | Solution |
+| Problem | Fix |
 |---|---|
-| Pas de barre | Lance `qs -c Aube` dans un terminal et lis l'erreur |
-| Erreur de config Hyprland | Vérifie ta version : `hyprctl version` (≥ 0.56) |
-| Pas de fond d'écran | `aube-theme wall` |
-| Jour / nuit bloqué | `aube-theme sync` |
-| Wi-Fi absent du centre de contrôle | `sudo systemctl enable --now NetworkManager` |
-| Profils d'énergie absents | `sudo systemctl enable --now power-profiles-daemon` |
-| Écran de verrouillage vide | `aube-lock` pour le régénérer |
-| `aube-theme` introuvable | Ajoute `~/.local/bin` à ton `PATH` |
+| No bar | Run `qs -c Aube` in a terminal and read the error |
+| Hyprland config error | Check your version: `hyprctl version` (≥ 0.56) |
+| No wallpaper | `aube-theme wall` |
+| Day / night stuck | `aube-theme sync` |
+| No Wi-Fi in the control center | `sudo systemctl enable --now NetworkManager` |
+| No power profiles | `sudo systemctl enable --now power-profiles-daemon` |
+| Empty lock screen | `aube-lock` to rebuild it |
+| `aube-theme` not found | Add `~/.local/bin` to your `PATH` |
 
-## 10. Contenu du dépôt
+Found a bug? [Open an issue](https://github.com/aissa59330/aube/issues/new/choose) with `hyprctl version`, `qs --version` and the output of `qs -c Aube`.
+
+## 10. What's in the repo
 
 ```
-install.sh                 installeur
-config/quickshell/Aube    le shell (barre, lanceur, notifs, réglages…)
+install.sh / uninstall.sh  install, uninstall
+config/quickshell/Aube     the shell (bar, launcher, notifications, settings…)
 config/hypr                hyprland.lua, hypridle.conf
-config/aube               réglages par défaut
+config/aube                default settings
 config/kitty               terminal
-config/starship.toml       invite du terminal
-bin/                       scripts (thème jour/nuit, verrouillage, ancrage…)
-wallpapers/                montagnes jour / nuit
-screenshots/               captures du README
+config/starship.toml       terminal prompt
+bin/                       scripts (day/night, lock screen, snapping…)
+tools/record-demo.sh       records the README demo
+wallpapers/                mountains, day / night
+screenshots/               README screenshots
 ```
 
-## 🙏 Remerciements
+## 🙏 Credits
 
-- [Hyprland](https://hypr.land) : le compositeur
-- [Quickshell](https://quickshell.org) : le shell en QML
-- [awww](https://github.com/LGFae/swww) : les transitions de fond d'écran
-- [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) et [Inter](https://rsms.me/inter/) : icônes et police
+- [Hyprland](https://hypr.land): the compositor
+- [Quickshell](https://quickshell.org): the QML shell toolkit
+- [awww](https://github.com/LGFae/swww): wallpaper transitions
+- [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) and [Inter](https://rsms.me/inter/): icons and font
 
 ---
 
 <div align="center">
 
-Si Aube te plaît, laisse une ⭐ !
+If you like Aube, leave a ⭐!
 
-</div>
-
-<div align="center">
-
-Distribué sous licence [MIT](LICENSE) : libre à toi de l'utiliser, le modifier et le partager.
+Released under the [MIT](LICENSE) license: use it, change it, share it.
 
 </div>
