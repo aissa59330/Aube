@@ -22,8 +22,8 @@
 
 <!-- DEMO: screenshots/demo.gif — 10 to 15 s, 1280 px wide, under 8 MB.
      Show: kitty, the launcher and the control center opening, then the day → night switch.
-     Generate it with tools/record-demo.sh, then uncomment the next line. -->
-<!-- ![Aube in action](screenshots/demo.gif) -->
+     Regenerate it with tools/record-demo.sh. -->
+![Aube in action](screenshots/demo.gif)
 
 ![Aube, day and night](screenshots/banniere.png)
 

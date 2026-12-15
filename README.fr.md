@@ -22,8 +22,8 @@
 
 <!-- DÉMO : screenshots/demo.gif — 10 à 15 s, 1280 px de large, moins de 8 Mo.
      Montre : ouverture de kitty, du lanceur et du centre de contrôle, puis la bascule jour → nuit.
-     À générer avec tools/record-demo.sh, puis décommenter la ligne suivante. -->
-<!-- ![Aube en action](screenshots/demo.gif) -->
+     À régénérer avec tools/record-demo.sh. -->
+![Aube en action](screenshots/demo.gif)
 
 ![Aube, jour et nuit](screenshots/banniere.png)
 
