@@ -1,0 +1,135 @@
+#!/bin/sh
+# Thème Aube : bascule jour / nuit de tout le bureau.
+#   aube-theme jour | nuit | toggle   force un mode (jusqu'au prochain passage 8 h / 19 h)
+#   aube-theme auto                   applique le mode selon l'heure
+#   aube-theme daemon                 applique le réglage, puis bascule à 8 h et 19 h si le mode est « auto »
+#   aube-theme sync                   applique le mode choisi dans Réglages (auto / jour / nuit)
+#   aube-theme wall                   réapplique le fond d'écran choisi dans Réglages
+# Écrit ~/.config/aube/mode, lu par la barre (Quickshell Aube) et par hyprland.lua.
+NIGHT_FROM=19
+DAY_FROM=8
+D="$HOME/.config/aube"; M="$D/mode"; S="$D/settings.json"
+WP="$HOME/Pictures/Wallpapers"
+mkdir -p "$D"
+
+setting() { [ -f "$S" ] && jq -r --arg k "$1" '.[$k] // empty' "$S" 2>/dev/null; }
+wanted() { m=$(setting themeMode); case "$m" in jour|nuit) echo "$m" ;; *) period ;; esac; }
+
+period() { h=$(date +%H | sed 's/^0//'); if [ "$h" -ge $NIGHT_FROM ] || [ "$h" -lt $DAY_FROM ]; then echo nuit; else echo jour; fi; }
+
+kitty_colors() {
+  if [ "$1" = nuit ]; then
+cat > "$HOME/.config/kitty/monarch-theme.conf" <<EOF
+background_opacity 1
+foreground #dfe3f0
+background #141824
+selection_background #2c3557
+cursor #8ea2ff
+url_color #8ea2ff
+color0 #252b3c
+color8 #7f86a0
+color1 #f08a8f
+color9 #f5a7ab
+color2 #7fd8a6
+color10 #a3e6c0
+color3 #f0c07a
+color11 #f5d39f
+color4 #8ea2ff
+color12 #b1c0ff
+color5 #e39ad3
+color13 #ecb8e1
+color6 #7fd3d8
+color14 #a6e3e6
+color7 #dfe3f0
+color15 #ffffff
+EOF
+  else
+cat > "$HOME/.config/kitty/monarch-theme.conf" <<EOF
+background_opacity 1
+foreground #1f2433
+background #fbfaf8
+selection_background #dfe3fa
+cursor #5b6ee1
+url_color #5b6ee1
+color0 #1f2433
+color8 #7b8091
+color1 #d9545b
+color9 #e2747a
+color2 #2f9e6b
+color10 #43b582
+color3 #d08a2e
+color11 #e0a24f
+color4 #5b6ee1
+color12 #7b8bea
+color5 #c46fb0
+color13 #d28cc2
+color6 #2b8f9a
+color14 #45a9b3
+color7 #e6e3dd
+color15 #ffffff
+EOF
+  fi
+  pkill -USR1 -x kitty 2>/dev/null
+}
+
+gtk_colors() {
+  if [ "$1" = nuit ]; then t=Adwaita-dark; i=Papirus-Dark; cs=prefer-dark; d=1; else t=Adwaita; i=Papirus-Light; cs=default; d=0; fi
+  gsettings set org.gnome.desktop.interface color-scheme "$cs" 2>/dev/null
+  gsettings set org.gnome.desktop.interface gtk-theme "$t" 2>/dev/null
+  gsettings set org.gnome.desktop.interface icon-theme "$i" 2>/dev/null
+  gsettings set org.gnome.desktop.interface cursor-theme Adwaita 2>/dev/null
+  gsettings set org.gnome.desktop.wm.preferences button-layout ':' 2>/dev/null
+  for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+    [ -f "$f" ] || continue
+    sed -i -e "s|^gtk-theme-name=.*|gtk-theme-name=$t|" \
+           -e "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$i|" \
+           -e "s|^gtk-cursor-theme-name=.*|gtk-cursor-theme-name=Adwaita|" \
+           -e "s|^gtk-application-prefer-dark-theme=.*|gtk-application-prefer-dark-theme=$d|" "$f"
+  done
+  # retire les surcharges CSS de l'ancien thème (WhiteSur) pour les applis GTK4
+  for n in assets gtk.css gtk-dark.css; do
+    [ -L "$HOME/.config/gtk-4.0/$n" ] && rm -f "$HOME/.config/gtk-4.0/$n"
+  done
+  [ -f "$HOME/.config/starship.toml" ] && sed -i "s/^palette = .*/palette = \"$([ "$1" = nuit ] && echo dark || echo light)\"/" "$HOME/.config/starship.toml"
+}
+
+wallpaper() {
+  pgrep -x awww-daemon >/dev/null || { setsid awww-daemon >/dev/null 2>&1 & }
+  for i in 1 2 3 4 5 6 7 8 9 10; do awww query >/dev/null 2>&1 && break; sleep 0.5; done
+  f=$(setting wallpaper)
+  [ -n "$f" ] && [ -f "$f" ] || f="$WP/mountains-$1.png"
+  [ -f "$f" ] || python3 "$HOME/.local/bin/mountains-wallpaper.py" >/dev/null 2>&1
+  # vague circulaire qui part du soleil des montagnes
+  awww img "$f" --transition-type grow --transition-pos 0.68,0.63 --transition-duration 1.6 --transition-fps 60 --transition-bezier .45,0,.2,1 >/dev/null 2>&1 || awww img "$f" --transition-type fade --transition-duration 1.2 >/dev/null 2>&1
+}
+
+apply() {
+  echo "$1" > "$M"
+  kitty_colors "$1"
+  gtk_colors "$1"
+  wallpaper "$1"
+  "$HOME/.local/bin/aube-lock" >/dev/null 2>&1
+  hyprctl setcursor Adwaita 24 >/dev/null 2>&1
+  hyprctl reload >/dev/null 2>&1      # hyprland.lua relit le mode pour la couleur des bordures
+}
+
+case "$1" in
+  jour|nuit) apply "$1" ;;
+  toggle)
+    [ "$(cat "$M" 2>/dev/null)" = nuit ] && n=jour || n=nuit
+    # mode fixé dans Réglages : on change le réglage, sinon le démon le remettrait
+    if [ -f "$S" ] && [ "$(setting themeMode)" != auto ] && [ -n "$(setting themeMode)" ]; then
+      t=$(mktemp) && jq --arg m "$n" '.themeMode = $m' "$S" > "$t" && mv "$t" "$S"
+    fi
+    apply "$n" ;;
+  auto)      apply "$(period)" ;;
+  sync)      apply "$(wanted)" ;;
+  wall)      wallpaper "$(cat "$M" 2>/dev/null || echo jour)" ;;
+  daemon)
+    last=$(period); apply "$(wanted)"
+    while sleep 60; do
+      now=$(period)
+      if [ "$now" != "$last" ]; then last=$now; [ "$(setting themeMode)" = auto ] || [ -z "$(setting themeMode)" ] && apply "$now"; fi
+    done ;;
+  *) echo "usage: aube-theme jour|nuit|toggle|auto|sync|wall|daemon" ;;
+esac

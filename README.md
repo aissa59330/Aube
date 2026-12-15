@@ -97,19 +97,19 @@ cd aube
 
 1. Installe les paquets nécessaires avec `pacman` (Hyprland, Quickshell, kitty, polices…)
 2. Propose d'activer `power-profiles-daemon` et `bluetooth`
-3. **Sauvegarde** ta config actuelle dans `~/.config/epure-backup-<date>/`
+3. **Sauvegarde** ta config actuelle dans `~/.config/aube-backup-<date>/`
 4. Copie le thème :
 
 | Élément | Destination |
 |---|---|
-| Shell Quickshell | `~/.config/quickshell/Epure/` |
+| Shell Quickshell | `~/.config/quickshell/Aube/` |
 | Hyprland | `~/.config/hypr/hyprland.lua`, `hypridle.conf` |
-| Réglages | `~/.config/epure/` (jamais écrasés s'ils existent) |
+| Réglages | `~/.config/aube/` (jamais écrasés s'ils existent) |
 | Terminal / invite | `~/.config/kitty/kitty.conf`, `~/.config/starship.toml` |
-| Scripts | `~/.local/bin/epure-*`, `mac-*` |
+| Scripts | `~/.local/bin/aube-*`, `mac-*` |
 | Fonds d'écran | `~/Pictures/Wallpapers/` |
 
-> Le nom interne du thème est `Epure` (commande `qs -c Epure`, scripts `epure-*`). C'est normal.
+> Le nom interne du thème est `Aube` (commande `qs -c Aube`, scripts `aube-*`). C'est normal.
 
 ## 3. Premier démarrage
 
@@ -193,7 +193,7 @@ Captures enregistrées dans `~/Pictures/Screenshots/`.
 ## 6. Personnalisation
 
 Presque tout se règle dans la fenêtre **Réglages** (`SUPER + I`) : couleur d'accent, police, fond d'écran, barre, animations, écran de verrouillage, mise à l'échelle…
-Ces choix sont enregistrés dans `~/.config/epure/settings.json` et `~/.config/epure/hypr.lua`.
+Ces choix sont enregistrés dans `~/.config/aube/settings.json` et `~/.config/aube/hypr.lua`.
 
 ### Écrans
 
@@ -208,7 +208,7 @@ Liste tes écrans avec `hyprctl monitors`. Sans ce fichier, Hyprland choisit tou
 
 ### Clavier QWERTY
 
-1. Dans Réglages › Clavier et souris, choisis la disposition `us` (ou remplace `kb_layout = "fr"` dans `~/.config/epure/hypr.lua`).
+1. Dans Réglages › Clavier et souris, choisis la disposition `us` (ou remplace `kb_layout = "fr"` dans `~/.config/aube/hypr.lua`).
 2. Dans `~/.config/hypr/hyprland.lua`, remplace la liste `local azerty = { ... }` par :
 
 ```lua
@@ -236,44 +236,44 @@ git pull
 ./install.sh --no-deps
 ```
 
-Tes réglages (`~/.config/epure/`) sont conservés.
+Tes réglages (`~/.config/aube/`) sont conservés.
 
 ## 8. Désinstaller / revenir en arrière
 
-Ta config d'avant est dans `~/.config/epure-backup-<date>/`. Pour la remettre :
+Ta config d'avant est dans `~/.config/aube-backup-<date>/`. Pour la remettre :
 
 ```bash
-B=~/.config/epure-backup-<date>     # remplace <date>
+B=~/.config/aube-backup-<date>     # remplace <date>
 cp -r "$B"/. ~/.config/
 ```
 
 Pour supprimer le thème :
 
 ```bash
-rm -rf ~/.config/quickshell/Epure ~/.config/epure
-rm -f ~/.local/bin/epure-* ~/.local/bin/mac-dpms ~/.local/bin/mac-suspend ~/.local/bin/mac-unminimize ~/.local/bin/mountains-wallpaper.py
+rm -rf ~/.config/quickshell/Aube ~/.config/aube
+rm -f ~/.local/bin/aube-* ~/.local/bin/aube-dpms ~/.local/bin/aube-suspend ~/.local/bin/aube-unminimize ~/.local/bin/mountains-wallpaper.py
 ```
 
 ## 9. Dépannage
 
 | Problème | Solution |
 |---|---|
-| Pas de barre | Lance `qs -c Epure` dans un terminal et lis l'erreur |
+| Pas de barre | Lance `qs -c Aube` dans un terminal et lis l'erreur |
 | Erreur de config Hyprland | Vérifie ta version : `hyprctl version` (≥ 0.56) |
-| Pas de fond d'écran | `epure-theme wall` |
-| Jour / nuit bloqué | `epure-theme sync` |
+| Pas de fond d'écran | `aube-theme wall` |
+| Jour / nuit bloqué | `aube-theme sync` |
 | Wi-Fi absent du centre de contrôle | `sudo systemctl enable --now NetworkManager` |
 | Profils d'énergie absents | `sudo systemctl enable --now power-profiles-daemon` |
-| Écran de verrouillage vide | `epure-lock` pour le régénérer |
-| `epure-theme` introuvable | Ajoute `~/.local/bin` à ton `PATH` |
+| Écran de verrouillage vide | `aube-lock` pour le régénérer |
+| `aube-theme` introuvable | Ajoute `~/.local/bin` à ton `PATH` |
 
 ## 10. Contenu du dépôt
 
 ```
 install.sh                 installeur
-config/quickshell/Epure    le shell (barre, lanceur, notifs, réglages…)
+config/quickshell/Aube    le shell (barre, lanceur, notifs, réglages…)
 config/hypr                hyprland.lua, hypridle.conf
-config/epure               réglages par défaut
+config/aube               réglages par défaut
 config/kitty               terminal
 config/starship.toml       invite du terminal
 bin/                       scripts (thème jour/nuit, verrouillage, ancrage…)

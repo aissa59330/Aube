@@ -36,7 +36,7 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "nautilus"
-local menu        = "qs -c Epure ipc call launcher toggle"
+local menu        = "qs -c Aube ipc call launcher toggle"
 
 
 -------------------
@@ -313,8 +313,8 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+ && qs -c Epure ipc call osd brightness"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%- && qs -c Epure ipc call osd brightness"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+ && qs -c Aube ipc call osd brightness"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%- && qs -c Aube ipc call osd brightness"),                  { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
@@ -374,44 +374,44 @@ hl.window_rule({
 })
 
 ------------------------
----- THÈME ÉPURÉ ----
+---- THÈME AUBE ----
 ------------------------
--- Shell : ~/.config/quickshell/Epure (barre, lanceur, presse-papiers, notifications)
--- Jour / nuit : ~/.local/bin/epure-theme (fond, kitty, GTK, bordures), bascule à 8 h et 19 h
+-- Shell : ~/.config/quickshell/Aube (barre, lanceur, presse-papiers, notifications)
+-- Jour / nuit : ~/.local/bin/aube-theme (fond, kitty, GTK, bordures), bascule à 8 h et 19 h
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -c Epure")
-    hl.exec_cmd("sh -c 'exec $HOME/.local/bin/epure-theme daemon'")
+    hl.exec_cmd("qs -c Aube")
+    hl.exec_cmd("sh -c 'exec $HOME/.local/bin/aube-theme daemon'")
     hl.exec_cmd("dbus-update-activation-environment --systemd SSH_AUTH_SOCK")
     hl.exec_cmd("hypridle")
 end)
 
-hl.layer_rule({ name = "epure-bar",      match = { namespace = "epure-bar" },      blur = true, ignore_alpha = 0.05 })
-hl.layer_rule({ name = "epure-launcher", match = { namespace = "epure-launcher" }, no_anim = true })
-hl.layer_rule({ name = "epure-notifs",   match = { namespace = "epure-notifs" },   no_anim = true })
-hl.layer_rule({ name = "epure-overview", match = { namespace = "epure-overview" }, blur = true, no_anim = true })
+hl.layer_rule({ name = "aube-bar",      match = { namespace = "aube-bar" },      blur = true, ignore_alpha = 0.05 })
+hl.layer_rule({ name = "aube-launcher", match = { namespace = "aube-launcher" }, no_anim = true })
+hl.layer_rule({ name = "aube-notifs",   match = { namespace = "aube-notifs" },   no_anim = true })
+hl.layer_rule({ name = "aube-overview", match = { namespace = "aube-overview" }, blur = true, no_anim = true })
 
-local qs = "qs -c Epure ipc call "
+local qs = "qs -c Aube ipc call "
 hl.bind("SUPER + Space",     hl.dsp.exec_cmd(qs .. "launcher toggle"))
 hl.bind("SUPER + D",         hl.dsp.exec_cmd(qs .. "launcher toggle"))
 hl.bind("SUPER + V",         hl.dsp.exec_cmd(qs .. "launcher clipboard"))
-hl.bind("ALT + TAB",         hl.dsp.exec_cmd("sh ~/.local/bin/epure-alttab"))
+hl.bind("ALT + TAB",         hl.dsp.exec_cmd("sh ~/.local/bin/aube-alttab"))
 hl.bind("SUPER + F",         hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind("SUPER + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("sh ~/.local/bin/mac-unminimize"))
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("sh ~/.local/bin/aube-unminimize"))
 hl.bind("SUPER + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("sh ~/.local/bin/epure-theme toggle"))
-hl.bind("SUPER + I", hl.dsp.exec_cmd("qs -c Epure ipc call settings toggle"))   -- Réglages
+hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("sh ~/.local/bin/aube-theme toggle"))
+hl.bind("SUPER + I", hl.dsp.exec_cmd("qs -c Aube ipc call settings toggle"))   -- Réglages
 -- ancrage des fenêtres : SUPER + Z (dispositions), SUPER + CTRL + flèches (moitiés, quarts, centre…)
 hl.bind("SUPER + Z",            hl.dsp.exec_cmd(qs .. "snap toggle"))
 hl.bind("SUPER + O",            hl.dsp.exec_cmd(qs .. "focus toggle"))   -- mode concentration
-hl.bind("SUPER + CTRL + left",  hl.dsp.exec_cmd("~/.local/bin/epure-snap left"))
-hl.bind("SUPER + CTRL + right", hl.dsp.exec_cmd("~/.local/bin/epure-snap right"))
-hl.bind("SUPER + CTRL + up",    hl.dsp.exec_cmd("~/.local/bin/epure-snap up"))
-hl.bind("SUPER + CTRL + down",  hl.dsp.exec_cmd("~/.local/bin/epure-snap down"))
-hl.bind("SUPER + TAB", hl.dsp.exec_cmd("qs -c Epure ipc call overview toggle"))  -- vue d'ensemble
-hl.bind("SUPER + N", hl.dsp.exec_cmd("qs -c Epure ipc call cc toggle"))         -- centre de contrôle
-hl.bind("PRINT",             hl.dsp.exec_cmd("sh -c 'mkdir -p ~/Pictures/Screenshots; f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png; grim -g \"$(slurp)\" \"$f\" && wl-copy < \"$f\" && qs -c Epure ipc call shot taken \"$f\"'"))
-hl.bind("SHIFT + PRINT",     hl.dsp.exec_cmd("sh -c 'mkdir -p ~/Pictures/Screenshots; f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png; grim -o \"$(hyprctl activeworkspace -j | jq -r .monitor)\" \"$f\" && wl-copy < \"$f\" && qs -c Epure ipc call shot taken \"$f\"'"))
+hl.bind("SUPER + CTRL + left",  hl.dsp.exec_cmd("~/.local/bin/aube-snap left"))
+hl.bind("SUPER + CTRL + right", hl.dsp.exec_cmd("~/.local/bin/aube-snap right"))
+hl.bind("SUPER + CTRL + up",    hl.dsp.exec_cmd("~/.local/bin/aube-snap up"))
+hl.bind("SUPER + CTRL + down",  hl.dsp.exec_cmd("~/.local/bin/aube-snap down"))
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("qs -c Aube ipc call overview toggle"))  -- vue d'ensemble
+hl.bind("SUPER + N", hl.dsp.exec_cmd("qs -c Aube ipc call cc toggle"))         -- centre de contrôle
+hl.bind("PRINT",             hl.dsp.exec_cmd("sh -c 'mkdir -p ~/Pictures/Screenshots; f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png; grim -g \"$(slurp)\" \"$f\" && wl-copy < \"$f\" && qs -c Aube ipc call shot taken \"$f\"'"))
+hl.bind("SHIFT + PRINT",     hl.dsp.exec_cmd("sh -c 'mkdir -p ~/Pictures/Screenshots; f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png; grim -o \"$(hyprctl activeworkspace -j | jq -r .monitor)\" \"$f\" && wl-copy < \"$f\" && qs -c Aube ipc call shot taken \"$f\"'"))
 hl.bind("SUPER + L",         hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 -- Verrouillage dès le démarrage, seulement si SDDM ouvre la session sans mot de passe (autologin)
@@ -432,22 +432,22 @@ hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal))
 -- agent polkit : fenêtre de mot de passe pour les actions admin (montage de disques, imprimantes...)
 hl.on("hyprland.start", function() hl.exec_cmd("sh -c '[ -x /usr/lib/hyprpolkitagent/hyprpolkitagent ] && exec /usr/lib/hyprpolkitagent/hyprpolkitagent'") end)
 
--- fond d'écran : géré par epure-theme
+-- fond d'écran : géré par aube-theme
 pcall(dofile, os.getenv("HOME") .. "/.config/hypr/monitors.lua")
 
 
 ---------------------------------
 ---- FEUX TRICOLORES (macOS) ----
 ---------------------------------
--- plugin hyprbars : plus chargé par le thème épuré (règle no_bar en sécurité s'il l'est encore)
--- mode sombre : lu dans ~/.config/epure/mode (écrit par epure-theme)
+-- plugin hyprbars : plus chargé par le thème Aube (règle no_bar en sécurité s'il l'est encore)
+-- mode sombre : lu dans ~/.config/aube/mode (écrit par aube-theme)
 local bars_dark = false
 do
-    local sf = io.open((os.getenv("HOME") or "") .. "/.config/epure/mode")
+    local sf = io.open((os.getenv("HOME") or "") .. "/.config/aube/mode")
     if sf then bars_dark = (sf:read("*l") or "") == "nuit"; sf:close() end
 end
 
--- thème épuré : bordure 2 px couleur d'accent sur la fenêtre active (suit le mode jour/nuit)
+-- thème Aube : bordure 2 px couleur d'accent sur la fenêtre active (suit le mode jour/nuit)
 hl.config({
     general = {
         border_size = 2,
@@ -458,7 +458,7 @@ hl.config({
     },
 })
 
--- thème épuré : plus de barres de titre (remettre true pour retrouver les feux tricolores)
+-- thème Aube : plus de barres de titre (remettre true pour retrouver les feux tricolores)
 local use_hyprbars = false
 -- la règle n'existe que si le plugin est chargé (sinon Hyprland affiche « unknown field »)
 if not use_hyprbars and hl.plugin and hl.plugin.hyprbars then
@@ -525,6 +525,6 @@ pcall(function() hl.config({ misc = { key_press_enables_dpms = true, mouse_move_
 pcall(function() hl.config({ cursor = { hide_on_key_press = true } }) end)
 pcall(function() hl.config({ input = { touchpad = { clickfinger_behavior = true } } }) end)
 
--- RÉGLAGES : valeurs choisies dans la fenêtre Réglages (clic sur le logo Arch), écrites dans ~/.config/epure/hypr.lua
-pcall(dofile, (os.getenv("HOME") or "") .. "/.config/epure/hypr.lua")
-pcall(dofile, (os.getenv("HOME") or "") .. "/.config/epure/monitors.lua")   -- échelle des écrans (Réglages › Écran)
+-- RÉGLAGES : valeurs choisies dans la fenêtre Réglages (clic sur le logo Arch), écrites dans ~/.config/aube/hypr.lua
+pcall(dofile, (os.getenv("HOME") or "") .. "/.config/aube/hypr.lua")
+pcall(dofile, (os.getenv("HOME") or "") .. "/.config/aube/monitors.lua")   -- échelle des écrans (Réglages › Écran)

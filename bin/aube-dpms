@@ -1,0 +1,4 @@
+#!/bin/sh
+# aube-dpms on|off : éteint ou rallume les écrans (syntaxe Lua de Hyprland, repli sur l'ancienne)
+case "$1" in on|off) ;; *) echo "usage: aube-dpms on|off"; exit 1 ;; esac
+hyprctl dispatch "hl.dsp.dpms({ action = \"$1\" })" >/dev/null 2>&1 || hyprctl dispatch dpms "$1" >/dev/null 2>&1

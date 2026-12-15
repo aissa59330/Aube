@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 BIN="$HOME/.local/bin"
 WALL="$HOME/Pictures/Wallpapers"
-BACKUP="$CFG/epure-backup-$(date +%Y%m%d-%H%M%S)"
+BACKUP="$CFG/aube-backup-$(date +%Y%m%d-%H%M%S)"
 DEPS=1; YES=0
 for a in "$@"; do case "$a" in --no-deps) DEPS=0 ;; -y|--yes) YES=1 ;; esac; done
 
@@ -43,25 +43,25 @@ fi
 
 say "Sauvegarde de l'existant dans $BACKUP"
 mkdir -p "$BACKUP"
-for p in quickshell/Epure hypr/hyprland.lua hypr/hypridle.conf hypr/hyprlock.conf kitty/kitty.conf starship.toml epure; do
+for p in quickshell/Aube hypr/hyprland.lua hypr/hypridle.conf hypr/hyprlock.conf kitty/kitty.conf starship.toml aube; do
   [ -e "$CFG/$p" ] && { mkdir -p "$BACKUP/$(dirname "$p")"; cp -a "$CFG/$p" "$BACKUP/$p"; }
 done
 
 say "Copie des fichiers"
-mkdir -p "$CFG/quickshell" "$CFG/hypr" "$CFG/kitty" "$CFG/epure" "$BIN" "$WALL"
-rm -rf "$CFG/quickshell/Epure"
-cp -r "$HERE/config/quickshell/Epure" "$CFG/quickshell/Epure"
+mkdir -p "$CFG/quickshell" "$CFG/hypr" "$CFG/kitty" "$CFG/aube" "$BIN" "$WALL"
+rm -rf "$CFG/quickshell/Aube"
+cp -r "$HERE/config/quickshell/Aube" "$CFG/quickshell/Aube"
 cp "$HERE/config/hypr/hyprland.lua" "$HERE/config/hypr/hypridle.conf" "$CFG/hypr/"
 cp "$HERE/config/kitty/kitty.conf" "$CFG/kitty/"
 cp "$HERE/config/starship.toml" "$CFG/starship.toml"
-[ -f "$CFG/epure/hypr.lua" ] || cp "$HERE/config/epure/hypr.lua" "$CFG/epure/hypr.lua"
-[ -f "$CFG/epure/mode" ]     || echo jour > "$CFG/epure/mode"
+[ -f "$CFG/aube/hypr.lua" ] || cp "$HERE/config/aube/hypr.lua" "$CFG/aube/hypr.lua"
+[ -f "$CFG/aube/mode" ]     || echo jour > "$CFG/aube/mode"
 install -m755 "$HERE"/bin/* "$BIN/"
 mkdir -p "$CFG/systemd/user" && cp "$HERE"/config/systemd/user/* "$CFG/systemd/user/"   # emploi du temps UPHF (non activé)
 cp -n "$HERE"/wallpapers/*.png "$WALL/" 2>/dev/null || true
 
 # couleurs kitty, GTK, écran de verrouillage
-sh "$BIN/epure-theme" jour >/dev/null 2>&1 || true
+sh "$BIN/aube-theme" jour >/dev/null 2>&1 || true
 
 say "Terminé !"
 cat <<EOF
