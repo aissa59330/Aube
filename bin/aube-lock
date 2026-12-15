@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+# Génère l'écran de verrouillage (hyprlock) du thème Aube à partir de ~/.config/aube/settings.json
+# et du mode jour / nuit. Appelé par aube-theme et par la fenêtre Réglages.
+#   aube-lock          régénère ~/.config/hypr/hyprlock.conf et l'avatar
+import json, os, subprocess
+
+H = os.path.expanduser("~")
+D = f"{H}/.config/aube"
+ACC = {  # jour, nuit, secondaire jour, secondaire nuit
+    "pervenche": ("5b6ee1", "8ea2ff", "c46fb0", "e39ad3"),
+    "lagon":     ("1f8a9e", "6fd0dc", "5b6ee1", "8ea2ff"),
+    "sauge":     ("3f8f5f", "86d3a3", "1f8a9e", "6fd0dc"),
+    "ambre":     ("c77d1a", "f0b866", "d9545b", "f08a8f"),
+    "rose":      ("c4508a", "f09cc8", "7a5be1", "b39cff"),
+    "graphite":  ("4b5263", "aab2c5", "7b8091", "7f86a0"),
+}
+
+def load():
+    try: s = json.load(open(f"{D}/settings.json"))
+    except Exception: s = {}
+    try: mode = open(f"{D}/mode").read().strip()
+    except Exception: mode = "jour"
+    return s, mode == "nuit"
+
+def avatar(a1, a2):
+    face = f"{H}/.face"
+    if os.path.isfile(face): return face
+    out = f"{D}/avatar-{a1}.png"
+    for old in os.listdir(D):
+        if old.startswith("avatar") and old.endswith(".png") and old != os.path.basename(out): os.remove(f"{D}/{old}")
+    if os.path.isfile(out): return out
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        n = 256
+        c1 = tuple(int(a1[i:i+2], 16) for i in (0, 2, 4)); c2 = tuple(int(a2[i:i+2], 16) for i in (0, 2, 4))
+        img = Image.new("RGBA", (n, n))
+        px = img.load()
+        for y in range(n):
+            for x in range(n):
+                t = (x + y) / (2 * n)
+                px[x, y] = tuple(int(c1[k] + (c2[k] - c1[k]) * t) for k in range(3)) + (255,)
+        try:
+            fp = subprocess.run(["fc-match", "-f", "%{file}", "Inter Display:style=SemiBold"], capture_output=True, text=True).stdout
+            font = ImageFont.truetype(fp, 120)
+            for i in range(64):
+                try: f2 = ImageFont.truetype(fp, 120, index=i)
+                except Exception: break
+                if f2.getname() in (("Inter Display", "SemiBold"), ("Inter", "SemiBold")): font = f2; break
+        except Exception:
+            font = ImageFont.load_default()
+        d = ImageDraw.Draw(img)
+        ch = (os.environ.get("USER") or "?")[0].upper()
+        d.text((n / 2, n / 2 + 4), ch, font=font, fill=(255, 255, 255, 255), anchor="mm")
+        img.save(out)
+    except Exception:
+        pass
+    return out
+
+def main():
+    s, dark = load()
+    a = ACC.get(s.get("accent", "pervenche"), ACC["pervenche"])
+    acc, acc2 = (a[1], a[3]) if dark else (a[0], a[2])
+    fg = "e8eaf4" if dark else "1c2233"
+    dim = "8a90a8" if dark else "5d6478"
+    card = "rgba(14, 17, 28, 0.55)" if dark else "rgba(255, 255, 255, 0.55)"
+    line = "rgba(255, 255, 255, 0.10)" if dark else "rgba(255, 255, 255, 0.75)"
+    inner = "rgba(255, 255, 255, 0.06)" if dark else "rgba(255, 255, 255, 0.70)"
+    red = "f08a8f" if dark else "d9545b"
+    warn = "f0c07a" if dark else "d08a2e"
+    font = s.get("font", "Inter")
+    big = "Inter Display Light" if font == "Inter" else font
+    bold = "Inter Display SemiBold" if font == "Inter" else font
+
+    wall = s.get("wallpaper") or f"{H}/Pictures/Wallpapers/mountains-{'nuit' if dark else 'jour'}.png"
+    bg = "screenshot" if s.get("lockBg", "wall") == "screen" else wall
+    blur = int(s.get("lockBlur", 3))
+    clock = s.get("lockClock", "grande")
+    show_card = s.get("lockCard", True)
+    show_av = s.get("lockAvatar", True)
+    show_status = s.get("lockStatus", True)
+    msg = (s.get("lockMessage") or "").replace("\n", " ").strip()
+    anim = s.get("animations", True)
+    fac = {"lente": 1.5, "rapide": 0.6}.get(s.get("animSpeed", "normale"), 1.0)
+    sp = lambda v: f"{max(1, round(v * fac, 1)):g}"
+    av = avatar(a[0], a[2]) if show_av else ""
+
+    W = []
+    w = W.append
+    w(f"""# Généré par aube-lock (thème Aube) : modifiez plutôt Réglages › Verrouillage.
+general {{
+    hide_cursor = true
+    ignore_empty_input = true
+    fail_timeout = 1800
+}}
+
+animations {{
+    enabled = {'true' if anim else 'false'}
+    bezier = aube, 0.16, 1, 0.3, 1
+    bezier = soft, 0.32, 0.72, 0, 1
+    animation = fadeIn, 1, {sp(7)}, aube
+    animation = fadeOut, 1, {sp(5)}, soft
+    animation = inputFieldDots, 1, {sp(2)}, aube
+    animation = inputFieldWidth, 1, {sp(4)}, aube
+    animation = inputFieldColors, 1, {sp(5)}, soft
+    animation = inputFieldFade, 1, {sp(4)}, soft
+}}
+
+background {{
+    monitor =
+    path = {bg}
+    blur_passes = {blur}
+    blur_size = 7
+    noise = 0.012
+    brightness = {0.72 if dark else 0.92}
+    vibrancy = 0.17
+}}
+""")
+    clockcol = f"rgba({fg}ff)"
+    shadow = "    shadow_passes = 2\n    shadow_size = 6\n    shadow_color = rgba(0, 0, 0, 0.25)\n" if dark else ""
+    datecmd = "cmd[update:60000] LC_TIME=fr_FR.UTF-8 date '+%A %-d %B' | sed 's/^./\\U&/'"
+
+    def label(text, size, y, color=clockcol, fam=None, extra=""):
+        w(f"""label {{
+    monitor =
+    text = {text}
+    font_family = {fam or font}
+    font_size = {size}
+    color = {color}
+{shadow}{extra}    position = 0, {y}
+    halign = center
+    valign = center
+}}
+""")
+
+    if clock == "empilee":
+        label("cmd[update:1000] date +%H", 150, 330, fam=bold)
+        label("cmd[update:1000] date +%M", 150, 160, color=f"rgba({acc}ff)", fam=bold)
+        label(datecmd, 17, 55, color=f"rgba({dim}ff)")
+    elif clock == "minimale":
+        label("$TIME", 64, 210, fam=bold)
+        label(datecmd, 16, 140, color=f"rgba({dim}ff)")
+    else:
+        label(datecmd, 19, 300, color=f"rgba({dim}ff)")
+        label("$TIME", 128, 200, fam=big)
+
+    # carte en verre : avatar, nom, mot de passe, message
+    top = -10
+    if show_card:
+        h = 230 + (100 if show_av else 0) + (40 if msg else 0)
+        w(f"""shape {{
+    monitor =
+    size = 380, {h}
+    rounding = 30
+    color = {card}
+    border_size = 1
+    border_color = {line}
+    position = 0, {top - h // 2}
+    halign = center
+    valign = center
+}}
+""")
+    y = top - 40
+    if show_av:
+        w(f"""image {{
+    monitor =
+    path = {av}
+    size = 92
+    rounding = -1
+    border_size = 3
+    border_color = rgba({acc}ff)
+    position = 0, {y - 46}
+    halign = center
+    valign = center
+}}
+""")
+        y -= 112
+    label("cmd[update:0] echo \"$(getent passwd $USER | cut -d: -f5 | cut -d, -f1 | grep . || echo $USER)\"", 17, y - 10,
+          color=f"rgba({fg}ff)", fam=bold)
+    label("Saisissez votre mot de passe", 11, y - 36, color=f"rgba({dim}ff)")
+    y -= 100
+    w(f"""input-field {{
+    monitor =
+    size = 290, 50
+    rounding = -1
+    outline_thickness = 2
+    dots_size = 0.22
+    dots_spacing = 0.4
+    dots_center = true
+    dots_rounding = -1
+    outer_color = rgba({acc}ff)
+    inner_color = {inner}
+    font_color = rgba({fg}ff)
+    font_family = {font}
+    fade_on_empty = false
+    placeholder_text = <span foreground="##{dim}">Mot de passe</span>
+    hide_input = false
+    check_color = rgba({acc2}ff)
+    fail_color = rgba({red}ff)
+    fail_text = <b>Mot de passe incorrect</b>
+    capslock_color = rgba({warn}ff)
+    swap_font_color = false
+    position = 0, {y}
+    halign = center
+    valign = center
+}}
+""")
+    if msg:
+        label(msg.replace("$", ""), 12, y - 62, color=f"rgba({dim}ff)")
+
+    if show_status:
+        label("cmd[update:15000] ~/.local/bin/aube-lock-status", 12, 40, color="rgba(ffffffdd)",
+              extra="")
+        W[-1] = W[-1].replace("    halign = center\n    valign = center", "    halign = center\n    valign = bottom")
+    label("Entrée pour déverrouiller", 10, 16, color="rgba(ffffff88)")
+    W[-1] = W[-1].replace("    valign = center", "    valign = bottom")
+
+    open(f"{H}/.config/hypr/hyprlock.conf", "w").write("\n".join(W))
+    idle(int(s.get("lockAfter", 5)))
+
+def idle(minutes):
+    """Réécrit hypridle.conf selon le délai choisi (0 = jamais) et relance hypridle si besoin."""
+    b = f"{H}/.local/bin"
+    out = [f"""# Généré par aube-lock (thème Aube) : modifiez plutôt Réglages › Verrouillage.
+general {{
+    lock_cmd = pidof hyprlock || hyprlock
+    before_sleep_cmd = loginctl lock-session
+    after_sleep_cmd = sh {b}/aube-dpms on
+    inhibit_sleep = 3
+}}
+"""]
+    if minutes > 0:
+        t = minutes * 60
+        out.append(f"""# écran atténué 30 s avant le verrouillage
+listener {{
+    timeout = {t - 30}
+    on-timeout = brightnessctl -s set 15%
+    on-resume = brightnessctl -r
+}}
+
+# {minutes} min : verrouillage
+listener {{
+    timeout = {t}
+    on-timeout = loginctl lock-session
+}}
+
+# écran éteint 30 s après
+listener {{
+    timeout = {t + 30}
+    on-timeout = sh {b}/aube-dpms off
+    on-resume = sh {b}/aube-dpms on
+}}
+""")
+    out.append(f"""# 15 min : veille, seulement sur batterie
+listener {{
+    timeout = {max(900, minutes * 60 + 120)}
+    on-timeout = sh {b}/aube-suspend
+}}
+""")
+    path = f"{H}/.config/hypr/hypridle.conf"
+    new = "\n".join(out)
+    try: old = open(path).read()
+    except Exception: old = ""
+    if new != old:
+        open(path, "w").write(new)
+        subprocess.run("pkill -x hypridle; setsid hypridle >/dev/null 2>&1 &", shell=True)
+
+main()

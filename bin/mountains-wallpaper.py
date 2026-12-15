@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère les fonds d'écran montagnes jour/nuit du thème épuré.
+"""Génère les fonds d'écran montagnes jour/nuit du thème Aube.
 Usage : mountains-wallpaper.py [largeur hauteur]  -> ~/Pictures/Wallpapers/mountains-{jour,nuit}.png"""
 import os, random, sys
 import numpy as np
