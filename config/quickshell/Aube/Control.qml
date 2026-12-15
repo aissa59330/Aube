@@ -198,7 +198,7 @@ Scope {
                         readonly property real pct: root.batt ? (root.batt.percentage <= 1 ? root.batt.percentage : root.batt.percentage / 100) : 0
                         readonly property bool chg: root.batt && !UPower.onBattery
                         Icon { anchors.verticalCenter: parent.verticalCenter; size: 14; visible: parent.chg; color: Theme.ok; filled: true; d: "M13 2L3 14h9l-1 8 10-12h-9z" }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: Math.round(parent.pct * 100) + " %" + (parent.chg ? " · secteur" : "")
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: Math.round(parent.pct * 100) + " %" + (parent.chg ? Tr.s(" · secteur") : "")
                             color: Theme.fg; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.DemiBold }
                     }
                 }
@@ -250,7 +250,7 @@ Scope {
                         kbd: root.kIdx === index
                         index: 4; title: Tr.s("Thème")
                         on: Theme.dark
-                        sub: (Theme.dark ? Tr.s("Nuit") : Tr.s("Jour")) + (Config.s.themeMode === "auto" ? " · auto" : " · manuel")
+                        sub: (Theme.dark ? Tr.s("Nuit") : Tr.s("Jour")) + (Config.s.themeMode === "auto" ? " · auto" : Tr.s(" · manuel"))
                         // cercle mi-plein : bascule jour / nuit
                         icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M12 7h4.5M12 11h6.8M12 15h6.3M12 19h3.5"
                         onClicked: Quickshell.execDetached(["sh", Quickshell.env("HOME") + "/.local/bin/aube-theme", "toggle"])
@@ -625,7 +625,7 @@ Scope {
                     }
                     Text {
                         x: 4; y: 9
-                        text: power.ask ? Tr.s("Que voulez-vous faire ?") : (Quickshell.env("USER") || "")
+                        text: power.ask ? Tr.s("Que voulez-vous faire ?") : Config.userName
                         color: Theme.dim; font.family: Theme.font; font.pixelSize: 12
                     }
                 }

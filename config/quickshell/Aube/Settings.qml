@@ -292,7 +292,7 @@ Scope {
                             }
                             Text {
                                 anchors.centerIn: parent
-                                text: (Quickshell.env("USER") || "?").charAt(0).toUpperCase()
+                                text: (Config.userName || "?").charAt(0).toUpperCase()
                                 color: "#ffffff"
                                 font.family: Theme.font; font.pixelSize: 18; font.weight: Font.Bold
                             }
@@ -302,7 +302,7 @@ Scope {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 1
-                            Text { width: parent.width; elide: Text.ElideRight; text: Quickshell.env("USER") || ""; color: Theme.fg
+                            Text { width: parent.width; elide: Text.ElideRight; text: Config.userName; color: Theme.fg
                                 font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold }
                             Text { width: parent.width; elide: Text.ElideRight; text: (root.info.host || "") + Tr.s(" · Arch Linux"); color: Theme.dim
                                 font.family: Theme.font; font.pixelSize: 12 }
@@ -1555,9 +1555,9 @@ Scope {
                         Rectangle { visible: s.lockAvatar; anchors.horizontalCenter: parent.horizontalCenter
                             width: 34; height: 34; radius: 17; border.width: 1.5; border.color: Theme.accent
                             gradient: Gradient { GradientStop { position: 0; color: Theme.accent } GradientStop { position: 1; color: Theme.accent2 } }
-                            Text { anchors.centerIn: parent; text: (Quickshell.env("USER") || "?").charAt(0).toUpperCase(); color: "#fff"
+                            Text { anchors.centerIn: parent; text: (Config.userName || "?").charAt(0).toUpperCase(); color: "#fff"
                                 font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold } }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Quickshell.env("USER") || ""; color: Theme.fg
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: Config.userName; color: Theme.fg
                             font.family: Theme.font; font.pixelSize: 10; font.weight: Font.DemiBold }
                         Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 110; height: 18; radius: 9
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.7); border.width: 1; border.color: Theme.accent

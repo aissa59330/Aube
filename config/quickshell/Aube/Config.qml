@@ -10,6 +10,8 @@ Singleton {
     id: cfg
     readonly property string dir: Quickshell.env("HOME") + "/.config/aube"
     readonly property alias s: a
+    // nom affiché (centre de contrôle, réglages) : réglage « displayName », sinon le nom d'utilisateur
+    readonly property string userName: a.displayName !== "" ? a.displayName : (Quickshell.env("USER") || "")
 
     // couleurs d'accent : [jour, nuit] pour l'accent principal et le secondaire
     readonly property var accents: [
@@ -218,6 +220,7 @@ Singleton {
             property var gpuOn: []            // applis forcées sur la carte NVIDIA (clic droit dans le lanceur)
             property var gpuOff: []           // applis retirées de la NVIDIA
             property var focusLog: ({})       // temps de concentration par jour (secondes), 4 semaines
+            property string displayName: ""         // vide = nom d'utilisateur
             property string lang: "auto"            // langue de l'interface : auto (système) | fr | en
             property string edtSource: "ical"      // emploi du temps : "ical" (lien / fichier) ou "uphf" (ENT)
             property string icalUrl: ""         // lien iCal de l'emploi du temps (ENT)

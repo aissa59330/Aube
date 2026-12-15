@@ -4,6 +4,7 @@
 #   tools/record-demo.sh
 #
 # Needs: wf-recorder, ffmpeg, jq (sudo pacman -S --needed wf-recorder ffmpeg jq), Aube running.
+# Your user name is hidden (prompt and control center).
 # It moves to an empty workspace, switches the interface to English, turns on "do not disturb", hides the timetable from the bar,
 # then plays: kitty → launcher → control center → day/night switch. Everything is put back after.
 # Clear your notifications first if you don't want them in the control center shot.
@@ -25,7 +26,7 @@ focus_ws() { hyprctl dispatch "hl.dsp.focus({ workspace = $1 })" >/dev/null; }
 ws_before="$(hyprctl activeworkspace -j | jq -r .id)"
 empty="$(( $(hyprctl workspaces -j | jq '[.[].id | select(. > 0)] | max') + 1 ))"
 mon="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
-dnd_before="$(setting dnd)"; lang_before="$(setting lang)"; edt_before="$(setting barEdt)"; timer_before="$(setting edtTimer)"
+dnd_before="$(setting dnd)"; name_before="$(setting displayName)"; lang_before="$(setting lang)"; edt_before="$(setting barEdt)"; timer_before="$(setting edtTimer)"
 theme_toggled=0; kitty_pid=""; rec_pid=""
 
 restore() {
@@ -33,6 +34,7 @@ restore() {
   if [ -n "$kitty_pid" ]; then kill "$kitty_pid" 2>/dev/null || true; fi
   if [ "$theme_toggled" = 1 ]; then sh "$HOME/.local/bin/aube-theme" toggle >/dev/null 2>&1 || true; fi
   ipc config set dnd "${dnd_before:-false}"
+  ipc config set displayName "${name_before:-\"\"}"
   ipc config set lang "${lang_before:-\"auto\"}"
   ipc config set barEdt "${edt_before:-true}"
   ipc config set edtTimer "${timer_before:-true}"
@@ -42,6 +44,7 @@ restore() {
 trap restore EXIT
 
 ipc config set dnd true
+ipc config set displayName '"aube"'   # keep your user name out of the video
 ipc config set lang '"en"'   # README is in English
 ipc config set barEdt false
 ipc config set edtTimer false
@@ -52,7 +55,10 @@ echo "Recording $mon…"
 wf-recorder -o "$mon" -f "$TMP/raw.mp4" >/dev/null 2>&1 &
 rec_pid=$!
 sleep 1.5
-setsid kitty >/dev/null 2>&1 &
+# prompt without the user name
+# shellcheck disable=SC2016
+sed 's/\$username//' "${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml" > "$TMP/starship.toml" 2>/dev/null || true
+STARSHIP_CONFIG="$TMP/starship.toml" setsid kitty --directory "$HOME" >/dev/null 2>&1 &
 kitty_pid=$!
 sleep 2.5
 ipc launcher toggle;  sleep 1.2

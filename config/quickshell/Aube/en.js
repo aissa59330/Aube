@@ -189,6 +189,8 @@ var en = {
     "Montagnes · jour et nuit": "Mountains · day and night",
     "Ouvrir le dossier des fonds d'écran": "Open the wallpaper folder",
     "Langue": "Language",
+    " · secteur": " · plugged in",
+    " · manuel": " · manual",
     "Langue de l'interface": "Interface language",
     "Celle du système par défaut": "System language by default",
 
