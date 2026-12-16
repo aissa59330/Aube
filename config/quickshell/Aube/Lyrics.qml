@@ -34,10 +34,9 @@ Singleton {
     // mot par mot : LRCLIB ne donne que l'heure de chaque ligne, alors les mots sont répartis
     // sur la ligne selon leur longueur (la ligne dure jusqu'à la suivante, ~0,08 s par lettre au plus)
     // et on n'affiche que les derniers mots chantés (28 caractères max) : une pastille courte
-    readonly property string words: {
-        if (idx < 0) return "♪";
+    readonly property var cutInfo: {
+        if (idx < 0 || lines[idx][1] === "") return { pre: "", last: "♪", key: "i" + idx };
         var text = lines[idx][1];
-        if (text === "") return "♪";
         var w = text.split(/\s+/), start = lines[idx][0];
         var gap = idx + 1 < lines.length ? lines[idx + 1][0] - start : 5;
         var chars = 0;
@@ -46,10 +45,16 @@ Singleton {
         var done = Math.max(0, (pos + 0.25 - start) / dur) * chars;
         var cur = 0, acc = 0;
         for (i = 0; i < w.length; i++) { acc += w[i].length + 1; cur = i; if (acc > done) break; }
-        var out = w[cur], n = out.length;
-        for (i = cur - 1; i >= 0 && n + w[i].length + 1 <= 28; i--) { out = w[i] + " " + out; n += w[i].length + 1; }
-        return out;
+        var pre = "", n = w[cur].length;
+        for (i = cur - 1; i >= 0 && n + w[i].length + 1 <= 28; i--) { pre = w[i] + (pre ? " " + pre : ""); n += w[i].length + 1; }
+        return { pre: pre, last: w[cur], key: idx + ":" + cur };
     }
+    readonly property string words: cutInfo.pre ? cutInfo.pre + " " + cutInfo.last : cutInfo.last
+    // pour l'animation de la barre : mots déjà chantés, mot en cours, et un identifiant qui change à chaque mot
+    readonly property bool sync: status === "ok"
+    readonly property string pre: sync ? cutInfo.pre : ""
+    readonly property string last: sync ? cutInfo.last : line
+    readonly property string wordKey: sync ? cutInfo.key : status
     // texte à afficher dans la barre
     readonly property string line: status === "" ? Tr.s("Recherche des paroles…")
         : status === "instrumental" ? "♪  " + Tr.s("Instrumental")
@@ -58,7 +63,8 @@ Singleton {
         : words
 
     // qs -c Aube ipc call lyrics toggle   (pour un raccourci clavier)
-    IpcHandler { target: "lyrics"; function toggle(): void { l.toggle(); } }
+    IpcHandler { target: "lyrics"; function toggle(): void { l.toggle(); }
+        function get(): string { return JSON.stringify({ active: l.active, has: Player.has, playing: Player.playing, title: Player.title, shown: l.shown, status: l.status, n: l.lines.length, idx: l.idx, pos: l.pos, pre: l.pre, last: l.last }); } }
 
     Process {
         id: proc

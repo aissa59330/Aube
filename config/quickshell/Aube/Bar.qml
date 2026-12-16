@@ -517,18 +517,49 @@ Variants {
                     Text {
                         id: mtxt
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Lyrics.active ? Lyrics.line : Player.title + (Player.artist ? "  ·  " + Player.artist : "")
-                        width: Lyrics.active ? media.maxTxt : Math.min(implicitWidth, media.maxTxt)
-                        elide: Lyrics.active ? Text.ElideLeft : Text.ElideRight
+                        visible: !Lyrics.active
+                        text: Player.title + (Player.artist ? "  ·  " + Player.artist : "")
+                        width: Math.min(implicitWidth, media.maxTxt); elide: Text.ElideRight
                         color: Player.playing ? Theme.barFg : Theme.barDim
                         Behavior on color { ColorAnimation { duration: Theme.med } }
                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
-                        // pas d'animation à chaque mot des paroles, seulement au changement de morceau
-                        onTextChanged: if (Theme.anim && !Lyrics.active) mIn.restart()
+                        onTextChanged: if (Theme.anim) mIn.restart()
                         ParallelAnimation {
                             id: mIn
                             NumberAnimation { target: mtxt; property: "opacity"; from: 0; to: 1; duration: Theme.ms(260) }
                             NumberAnimation { target: mtxt; property: "anchors.verticalCenterOffset"; from: 6; to: 0; duration: Theme.ms(340); easing.type: Easing.OutCubic }
+                        }
+                    }
+                    // paroles mot par mot : les mots déjà chantés, puis le nouveau mot qui glisse vers le haut
+                    Item {
+                        visible: Lyrics.active
+                        width: media.maxTxt; height: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        clip: true
+                        Text {
+                            id: lPre
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, Math.max(0, parent.width - lLast.implicitWidth - 4)); elide: Text.ElideLeft
+                            text: Lyrics.pre
+                            color: Player.playing ? Theme.barFg : Theme.barDim
+                            font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
+                        }
+                        Text {
+                            id: lLast
+                            x: lPre.text ? lPre.width + 4 : 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Lyrics.last
+                            color: Player.playing ? Theme.barFg : Theme.barDim
+                            font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
+                        }
+                        Connections {
+                            target: Lyrics
+                            function onWordKeyChanged() { if (Theme.anim && Lyrics.active) wordIn.restart(); }
+                        }
+                        ParallelAnimation {
+                            id: wordIn
+                            NumberAnimation { target: lLast; property: "opacity"; from: 0; to: 1; duration: Theme.ms(220) }
+                            NumberAnimation { target: lLast; property: "anchors.verticalCenterOffset"; from: 8; to: 0; duration: Theme.ms(320); easing.type: Easing.OutCubic }
                         }
                     }
                 }
