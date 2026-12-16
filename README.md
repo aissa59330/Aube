@@ -37,6 +37,7 @@
 
 - 🎧 **AirPods like on a Mac**: battery of each earbud and the case, noise control (noise cancellation, adaptive, transparency), model-accurate icons
 - 🔊 **Sound menu** in the bar: volume, output picker
+- 🎤 **Synced lyrics** in the bar: double-click the song to swap its title for the line being sung (from [LRCLIB](https://lrclib.net), cached)
 - 🌗 **Automatic day / night**: at 8 am and 7 pm the whole desktop switches (bar, wallpaper, terminal, GTK apps, lock screen)
 - 🫧 **Slim floating bar** with blur, workspaces, clock, Wi-Fi, Bluetooth, sound and battery
 - 🔍 **Launcher**: apps, built-in calculator and file search

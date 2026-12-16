@@ -449,9 +449,11 @@ Variants {
                 readonly property real artW: hasArt ? artSize + 7 - 4 : 0
                 readonly property real artSize: height - 4
                 // 35 = marges + égaliseur ; le titre se raccourcit quand la place manque (barBg.fit)
-                readonly property real fullW: Math.min(mtxt.implicitWidth, 200) + 35 + artW
-                readonly property real maxTxt: barBg.fit < 2 ? 200
-                    : Math.max(40, Math.min(200, barBg.roomR - barBg.needF - (barBg.fit === 2 ? barBg.needEc : 0) - 35 - artW))
+                // avec les paroles (double-clic), la pastille peut s'élargir jusqu'à 320 px
+                readonly property real capTxt: Lyrics.active ? 320 : 200
+                readonly property real fullW: Math.min(mtxt.implicitWidth, capTxt) + 35 + artW
+                readonly property real maxTxt: barBg.fit < 2 ? capTxt
+                    : Math.max(40, Math.min(capTxt, barBg.roomR - barBg.needF - (barBg.fit === 2 ? barBg.needEc : 0) - 35 - artW))
                 width: show ? mrow.implicitWidth + 16 : 0
                 opacity: show ? 1 : 0
                 visible: width > 1
@@ -515,7 +517,7 @@ Variants {
                     Text {
                         id: mtxt
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Player.title + (Player.artist ? "  ·  " + Player.artist : "")
+                        text: Lyrics.active ? Lyrics.line : Player.title + (Player.artist ? "  ·  " + Player.artist : "")
                         width: Math.min(implicitWidth, media.maxTxt); elide: Text.ElideRight
                         color: Player.playing ? Theme.barFg : Theme.barDim
                         Behavior on color { ColorAnimation { duration: Theme.med } }
@@ -531,10 +533,14 @@ Variants {
                 MouseArea {
                     id: mma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    // clic : le lecteur · double-clic : titre ↔ paroles · clic molette : lecture / pause
                     onClicked: m => {
                         if (m.button === Qt.MiddleButton) { Player.toggle(); return; }
-                        Ui.originX = media.mapToItem(null, media.width / 2, 0).x + (win.full ? 0 : 14);
-                        Ui.toggle("media");
+                        if (oneClick.running) { oneClick.stop(); Lyrics.toggle(); } else oneClick.restart();
+                    }
+                    Timer {
+                        id: oneClick; interval: 260
+                        onTriggered: { Ui.originX = media.mapToItem(null, media.width / 2, 0).x + (win.full ? 0 : 14); Ui.toggle("media"); }
                     }
                     onWheel: w => w.angleDelta.y > 0 ? Player.prev() : Player.next()
                 }
