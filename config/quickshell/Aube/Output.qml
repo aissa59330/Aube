@@ -127,6 +127,44 @@ Singleton {
         headphones: "M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"
     })
 
+    // ── icône d'un appareil Bluetooth quelconque (listes Bluetooth, Réglages) ──
+    //   modèle Apple de chaque appareil connu : adresse → identifiant produit (Modalias)
+    property var models: ({})
+    readonly property int devCount: Bluetooth.devices.values.length
+    onDevCountChanged: scanModels.running = true
+    Process {
+        id: scanModels
+        running: true
+        command: ["sh", "-c", "bluetoothctl devices Paired | while read -r _ a _; do printf '%s ' \"$a\"; bluetoothctl info \"$a\" | grep -o 'v004Cp[0-9A-Fa-f]\\{4\\}' | head -1; echo; done"]
+        stdout: StdioCollector { onStreamFinished: {
+            var m = {};
+            text.split("\n").forEach(function (l) {
+                var r = /^([0-9A-F:]{17})\s+v004Cp([0-9A-F]{4})/i.exec(l.trim());
+                if (r) m[r[1].toUpperCase()] = r[2].toUpperCase();
+            });
+            o.models = m;
+        } }
+    }
+    function devKind(dev) {
+        if (!dev) return "";
+        var k = apple[models[(dev.address || "").toUpperCase()] || ""];
+        if (k) return k;
+        var n = dev.name || dev.deviceName || "";
+        if (/airpods\s*max/i.test(n)) return "airpodsMax";
+        if (/airpods\s*pro/i.test(n)) return "airpodsPro";
+        if (/airpods/i.test(n)) return "airpods";
+        if (/^audio-head/.test(dev.icon || "")
+            || /buds|headphone|headset|casque|écouteur|earphone|\bjbl\b|bose|beats|\bwh-|\bwf-|soundcore/i.test(n)) return "headphones";
+        return "";
+    }
+    // batterie à afficher pour un appareil : celle des AirPods (lue en BLE) s'il s'agit de la sortie actuelle
+    function devBattery(dev) {
+        if (dev && isPods && (dev.address || "").toUpperCase() === btAddr && batteryText) return batteryText;
+        return dev && dev.batteryAvailable ? Math.round(dev.battery * 100) + " %" : "";
+    }
+    // chemin SVG, ou "" pour garder l'icône du système
+    function devIcon(dev) { var k = devKind(dev); return icons[k] || ""; }
+
     // icône selon la sortie et le niveau ; muet : l'appareil est barré
     function icon(level, muted) {
         if (icons[kind]) return icons[kind] + (muted ? "M3 3l18 18" : "");

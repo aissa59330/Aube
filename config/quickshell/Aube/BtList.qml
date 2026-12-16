@@ -96,7 +96,15 @@ Column {
                     x: 8; width: 28; height: 28; radius: 14
                     anchors.verticalCenter: parent.verticalCenter
                     color: (drow.dev ? drow.dev.connected : undefined) ? Theme.accent : Theme.win2
+                    // AirPods (par modèle) et casques : notre dessin ; sinon l'icône du système
+                    Icon {
+                        visible: d !== ""
+                        anchors.centerIn: parent; size: 16
+                        d: Output.devIcon(drow.dev)
+                        color: (drow.dev ? drow.dev.connected : false) ? "#ffffff" : Theme.fg
+                    }
                     Image {
+                        visible: Output.devIcon(drow.dev) === ""
                         anchors.centerIn: parent; width: 16; height: 16
                         source: drow.dev ? Quickshell.iconPath((drow.dev ? drow.dev.icon : undefined) || "bluetooth", "bluetooth") : ""
                         sourceSize: Qt.size(32, 32)
@@ -117,7 +125,7 @@ Column {
                         text: (drow.dev ? drow.dev.pairing : undefined) ? Tr.s("Appairage…")
                             : (drow.dev ? drow.dev.state : undefined) === BluetoothDeviceState.Connecting ? Tr.s("Connexion…")
                             : (drow.dev ? drow.dev.state : undefined) === BluetoothDeviceState.Disconnecting ? Tr.s("Déconnexion…")
-                            : (drow.dev ? drow.dev.connected : undefined) ? (Tr.s("Connecté") + ((drow.dev ? drow.dev.batteryAvailable : undefined) ? " · " + Math.round((drow.dev ? drow.dev.battery : undefined) * 100) + " %" : ""))
+                            : (drow.dev ? drow.dev.connected : undefined) ? (Tr.s("Connecté") + (Output.devBattery(drow.dev) ? " · " + Output.devBattery(drow.dev) : ""))
                             : (drow.dev ? drow.dev.paired : undefined) ? Tr.s("Non connecté") : ""
                         color: (drow.dev ? drow.dev.connected : undefined) ? Theme.accent : Theme.dim
                         font.family: Theme.font; font.pixelSize: 11

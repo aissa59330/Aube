@@ -1215,7 +1215,8 @@ Scope {
                     SRow {
                         required property var modelData
                         title: modelData.name || modelData.deviceName
-                        sub: modelData.batteryAvailable ? Tr.s("Batterie ") + Math.round(modelData.battery * 100) + " %" : Tr.s("Connecté")
+                        icon: Output.devIcon(modelData) || root.ic.bt; iconColor: "#3b82d6"
+                        sub: Output.devBattery(modelData) ? Tr.s("Batterie ") + Output.devBattery(modelData) : Tr.s("Connecté")
                         SButton { text: Tr.s("Déconnecter"); onClicked: parent.parent.modelData.disconnect() }
                     }
                 }
