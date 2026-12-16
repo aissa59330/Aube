@@ -65,7 +65,14 @@ Scope {
 
         exclusionMode: ExclusionMode.Normal   // passe au-dessus des fenêtres sans les pousser
         id: win
-        visible: items.count > 0 || removing.running
+        // la fenêtre reste affichée jusqu'à la fin de l'animation de sortie. Avant : « visible: … || anim.running »
+        // la cachait une image (l'animation ne tournait pas encore) puis la remontrait : clignotement
+        readonly property bool wantShown: items.count > 0
+        property bool stayMapped: false
+        onWantShownChanged: if (wantShown) stayMapped = true; else unmapLater.restart()
+        visible: wantShown || stayMapped
+        Timer { id: unmapLater; interval: 40; onTriggered: if (!win.wantShown && !removing.running) win.stayMapped = false }
+        Connections { target: removing; function onRunningChanged() { if (!removing.running && !win.wantShown) win.stayMapped = false; } }
         anchors { top: true; right: true }
         margins { top: 8; right: 14 }
         implicitWidth: 360

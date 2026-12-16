@@ -186,7 +186,14 @@ Scope {
 
     PanelWindow {
         id: win
-        visible: Ui.settings || fadeOut.running
+        // la fenêtre reste affichée jusqu'à la fin de l'animation de sortie. Avant : « visible: … || anim.running »
+        // la cachait une image (l'animation ne tournait pas encore) puis la remontrait : clignotement
+        readonly property bool wantShown: Ui.settings
+        property bool stayMapped: false
+        onWantShownChanged: if (wantShown) stayMapped = true; else unmapLater.restart()
+        visible: wantShown || stayMapped
+        Timer { id: unmapLater; interval: 40; onTriggered: if (!win.wantShown && !fadeOut.running) win.stayMapped = false }
+        Connections { target: fadeOut; function onRunningChanged() { if (!fadeOut.running && !win.wantShown) win.stayMapped = false; } }
         screen: {
             var fm = Hyprland.focusedMonitor, sc = Quickshell.screens;
             for (var i = 0; i < sc.length; i++) if (fm && sc[i].name === fm.name) return sc[i];

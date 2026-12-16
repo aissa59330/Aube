@@ -44,7 +44,15 @@ Scope {
 
     // ── vignette ──
     PanelWindow {
-        visible: root.shown || out.running
+        id: mapWin
+        // la fenêtre reste affichée jusqu'à la fin de l'animation de sortie. Avant : « visible: … || anim.running »
+        // la cachait une image (l'animation ne tournait pas encore) puis la remontrait : clignotement
+        readonly property bool wantShown: root.shown
+        property bool stayMapped: false
+        onWantShownChanged: if (wantShown) stayMapped = true; else unmapLater.restart()
+        visible: wantShown || stayMapped
+        Timer { id: unmapLater; interval: 40; onTriggered: if (!mapWin.wantShown && !out.running) mapWin.stayMapped = false }
+        Connections { target: out; function onRunningChanged() { if (!out.running && !mapWin.wantShown) mapWin.stayMapped = false; } }
         anchors { bottom: true; right: true }
         margins { bottom: 18; right: 18 }
         exclusionMode: ExclusionMode.Ignore

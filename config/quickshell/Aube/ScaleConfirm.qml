@@ -6,7 +6,14 @@ import Quickshell.Wayland
 PanelWindow {
     id: w
     readonly property bool open: Display.pending !== null
-    visible: open || out.running
+    // la fenêtre reste affichée jusqu'à la fin de l'animation de sortie. Avant : « visible: … || anim.running »
+    // la cachait une image (l'animation ne tournait pas encore) puis la remontrait : clignotement
+    readonly property bool wantShown: open
+    property bool stayMapped: false
+    onWantShownChanged: if (wantShown) stayMapped = true; else unmapLater.restart()
+    visible: wantShown || stayMapped
+    Timer { id: unmapLater; interval: 40; onTriggered: if (!w.wantShown && !out.running) w.stayMapped = false }
+    Connections { target: out; function onRunningChanged() { if (!out.running && !w.wantShown) w.stayMapped = false; } }
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
