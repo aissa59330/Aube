@@ -51,7 +51,7 @@ Scope {
         visible: osd.shown || out.running
         anchors { top: true }
         margins { top: 8 }
-        implicitWidth: 240; implicitHeight: 56
+        implicitWidth: 320; implicitHeight: 56
         color: "transparent"
         exclusionMode: ExclusionMode.Normal
         WlrLayershell.namespace: "aube-osd"
@@ -63,7 +63,11 @@ Scope {
             id: pill
             // volume : une ligne de plus avec le nom de la sortie (casque, haut-parleurs…)
             readonly property bool named: osd.kind === "vol" && osd.outName !== ""
-            width: 240; height: named ? 50 : 40; radius: 20
+            // plus large quand on affiche aussi la batterie des AirPods et du boîtier
+            readonly property bool wide: named && Output.caseText !== ""
+            x: (parent.width - width) / 2
+            Behavior on width { NumberAnimation { duration: Theme.med; easing.type: Easing.OutCubic } }
+            width: wide ? 320 : 240; height: named ? 50 : 40; radius: 20
             color: Theme.win
             border.width: 1; border.color: Theme.line
             transformOrigin: Item.Top
@@ -96,14 +100,15 @@ Scope {
             }
             Text {
                 visible: pill.named
-                x: 44; y: 8; width: 140
+                x: 44; y: 8; width: pill.width - 100
                 // nom de la sortie + batterie des écouteurs Bluetooth
-                text: osd.outName + (Output.batteryText ? "  ·  " + Output.batteryText : ""); elide: Text.ElideRight
+                text: osd.outName + (Output.batteryText ? "  ·  " + Output.batteryText : "")
+                    + (Output.caseText ? "  ·  " + Output.caseText : ""); elide: Text.ElideRight
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium
             }
             Rectangle {
                 id: track
-                x: 44; width: 140; height: 6; radius: 3
+                x: 44; width: pill.width - 100; height: 6; radius: 3
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: pill.named ? 7 : 0
                 color: Theme.line

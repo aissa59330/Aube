@@ -4,6 +4,10 @@
 var en = {
     // ── bar, popups ──
     "Fin du cours": "Class ends in",
+    "Boîtier": "Case",
+    "G": "L",
+    "D": "R",
+    "j": "d",
     "Pause ": "Break ",
     "Bluetooth": "Bluetooth",
     "Aucun adaptateur Bluetooth trouvé.": "No Bluetooth adapter found.",

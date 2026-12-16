@@ -69,7 +69,14 @@ Singleton {
     Process {
         id: podsProc
         command: [Quickshell.env("HOME") + "/.local/bin/aube-airpods-battery", o.product]
-        stdout: SplitParser { onRead: l => { try { o.pods = JSON.parse(l); } catch (e) {} } }
+        stdout: SplitParser { onRead: l => {
+            try { o.pods = JSON.parse(l); } catch (e) { return; }
+            // boîtier : connu seulement quand un écouteur est rangé dedans → on garde la dernière valeur vue
+            if (o.pods.case !== null && o.pods.case !== undefined) {
+                o.caseAt = Date.now(); o.caseLast = o.pods.case;
+                caseFile.setText(JSON.stringify({ pct: o.caseLast, at: o.caseAt, charging: !!o.pods.chargingCase }));
+            }
+        } }
         onRunningChanged: if (!running) o.pods = null
     }
     readonly property int battery: {
@@ -79,6 +86,28 @@ Singleton {
         }
         return btDev && btDev.batteryAvailable ? Math.round(btDev.battery * 100) : -1;
     }
+    // ── boîtier : dernière charge connue (gardée dans ~/.cache/aube/airpods-case.json) ──
+    property int caseLast: -1
+    property real caseAt: 0
+    property real now: Date.now()
+    Timer { interval: 60000; running: o.caseLast >= 0; repeat: true; onTriggered: o.now = Date.now() }
+    FileView {
+        id: caseFile
+        path: Quickshell.env("HOME") + "/.cache/aube/airpods-case.json"
+        printErrors: false
+        onLoaded: { try { var j = JSON.parse(text()); o.caseAt = j.at; o.caseLast = j.pct; } catch (e) {} }
+    }
+    readonly property bool caseLive: pods !== null && pods.case !== null && pods.case !== undefined
+    // « Boîtier 60 % », avec l'âge de la mesure si elle date (« Boîtier 60 % · 2 h »)
+    readonly property string caseText: {
+        if (!isPods || caseLast < 0) return "";
+        var t = Tr.s("Boîtier") + " " + caseLast + " %";
+        if (caseLive) return t;
+        var m = Math.floor((now - caseAt) / 60000);
+        if (m < 5) return t;
+        return t + " · " + (m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + " " + Tr.s("j"));
+    }
+
     // texte court : « 80 % », ou « G 80 % · D 60 % » si les deux écouteurs sont très différents
     readonly property string batteryText: {
         if (pods && pods.left !== null && pods.right !== null && Math.abs(pods.left - pods.right) > 10)
