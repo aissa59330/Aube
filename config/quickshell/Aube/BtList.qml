@@ -112,7 +112,7 @@ Column {
                     }
                 }
                 Column {
-                    x: 46; width: parent.width - 46 - (forget.visible ? 34 : 10)
+                    x: 46; width: parent.width - 46 - (forget.visible ? forget.width + 14 : 10)
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
                         width: parent.width; elide: Text.ElideRight
@@ -141,14 +141,45 @@ Column {
                         else drow.dev.pair();
                     }
                 }
-                Icon {
+                // bouton au bout de la ligne :
+                //   connecté → déconnecter (l'appareil reste dans la liste)
+                //   pas connecté → oublier, avec un second clic pour confirmer (« Oublier ? »)
+                Item {
                     id: forget
-                    visible: (drow.dev ? drow.dev.paired : undefined) && dma.containsMouse || fma.containsMouse
-                    anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                    size: 14; color: Theme.dim
-                    d: "M6 6l12 12M18 6L6 18"
-                    MouseArea { id: fma; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: if (drow.dev) drow.dev.forget() }
+                    property bool ask: false
+                    readonly property bool conn: !!(drow.dev && drow.dev.connected)
+                    visible: (!!(drow.dev && drow.dev.paired) && (dma.containsMouse || fma.containsMouse)) || ask
+                    anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+                    width: ask ? askTxt.implicitWidth + 16 : 26; height: 24
+                    onConnChanged: ask = false
+                    Timer { id: askTimer; interval: 3000; onTriggered: forget.ask = false }
+                    Rectangle {
+                        anchors.fill: parent; radius: height / 2
+                        color: forget.ask ? Theme.warn : Theme.fg
+                        opacity: forget.ask ? 0.16 : (fma.containsMouse ? 0.08 : 0)
+                    }
+                    Icon {
+                        visible: !forget.ask
+                        anchors.centerIn: parent; size: 14; color: fma.containsMouse ? Theme.fg : Theme.dim
+                        // connecté : « débrancher » ; sinon : poubelle
+                        d: forget.conn ? "M7 12h10M12 3v4M12 17v4M5 5l2 2M17 17l2 2"
+                                       : "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+                    }
+                    Text {
+                        id: askTxt
+                        visible: forget.ask
+                        anchors.centerIn: parent
+                        text: Tr.s("Oublier ?")
+                        color: Theme.warn; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
+                    }
+                    MouseArea { id: fma; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (!drow.dev) return;
+                            if (forget.conn) { drow.dev.disconnect(); return; }
+                            if (forget.ask) { forget.ask = false; drow.dev.forget(); }
+                            else { forget.ask = true; askTimer.restart(); }
+                        }
+                    }
                 }
             }
         }

@@ -13,6 +13,7 @@ var en = {
     "Droite": "Right",
     "Réglages Son…": "Sound Settings…",
     "Sortie": "Output",
+    "Oublier ?": "Forget?",
     "Recherche des paroles…": "Looking for lyrics…",
     "Instrumental": "Instrumental",
     "Pas de paroles": "No lyrics",
