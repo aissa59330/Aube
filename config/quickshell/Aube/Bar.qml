@@ -61,7 +61,7 @@ Variants {
 
             // ── partage de la place entre l'heure et les icônes de droite ──
             //   sinon cours, concentration et musique débordent sur l'heure et se chevauchent.
-            //   fit 0 : tout tient · 1 : cours résumé à l'heure · 2 : + titre de la musique raccourci · 3 : cours caché
+            //   fit 0 : tout tient · 1 : titre du cours raccourci à la place libre · 2 : cours = heure seule + titre de la musique raccourci · 3 : cours caché
             readonly property real roomR: rightRow.x - 14 - (clockHit.x + clockHit.width) - 10
             readonly property real needF: Focus.active ? frow.implicitWidth + 16 + 6 : 0
             readonly property real needM: media.show ? media.fullW : 0
@@ -317,20 +317,27 @@ Variants {
                 height: win.height - 6
                 readonly property var ev: Schedule.current || Schedule.next
                 readonly property bool show: ev !== null && Config.s.barEdt !== false
-                readonly property bool compact: barBg.fit >= 1
                 readonly property bool shown: show && barBg.fit < 3
-                readonly property string tStart: ev && !Schedule.current ? Schedule.hm(ev.start) : ""
+                // heure (début du prochain cours, ou « → fin » du cours en cours), puis titre, puis salle
+                readonly property string tTime: !ev ? "" : Schedule.current ? "→ " + Schedule.hm(ev.end) : Schedule.hm(ev.start)
                 readonly property string tTitle: ev ? Schedule.short(ev.title) : ""
-                readonly property string tRoom: !ev ? "" : (ev.room ? ev.room.split(",")[0] : "") + (Schedule.current ? (ev.room ? " · " : "") + "→ " + Schedule.hm(ev.end) : "")
-                // version courte : juste l'heure (début du prochain cours, ou fin du cours en cours)
-                readonly property string tShort: !ev ? "" : Schedule.current ? "→ " + Schedule.hm(ev.end) : Schedule.hm(ev.start)
-                TextMetrics { id: emS; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; text: edt.tStart }
+                readonly property string tRoom: ev && ev.room ? ev.room.split(",")[0] : ""
+                TextMetrics { id: emC; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; text: edt.tTime }
                 TextMetrics { id: emT; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium; text: edt.tTitle }
                 TextMetrics { id: emR; font.family: Theme.font; font.pixelSize: 12; text: edt.tRoom }
-                TextMetrics { id: emC; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; text: edt.tShort }
-                readonly property real fullW: 16 + 13 + (tStart ? 6 + emS.advanceWidth : 0) + 6 + Math.min(emT.advanceWidth, 150) + (tRoom ? 6 + emR.advanceWidth : 0)
-                readonly property real shortW: 16 + 13 + 6 + emC.advanceWidth
-                width: shown ? Math.ceil(compact ? shortW : fullW) : 0
+                // adaptatif : le titre prend toute la place libre (jusqu'à 240 px), la salle part en premier,
+                // et sous 70 px de titre il ne reste que l'heure
+                readonly property real baseW: 16 + 13 + 6 + emC.advanceWidth
+                readonly property real titleMax: Math.min(Math.ceil(emT.advanceWidth) + 2, 240)
+                readonly property real roomW: tRoom ? 6 + emR.advanceWidth : 0
+                readonly property real fullW: baseW + (tTitle ? 6 + titleMax : 0) + roomW
+                readonly property real shortW: baseW
+                readonly property real avail: barBg.fit === 0 ? fullW
+                    : barBg.fit === 1 ? barBg.roomR - barBg.needF - barBg.needM - 6 : shortW
+                readonly property bool withRoom: avail >= fullW
+                readonly property real titleW: !tTitle ? 0 : Math.min(titleMax, avail - baseW - 6 - (withRoom ? roomW : 0))
+                readonly property bool compact: titleW < Math.min(titleMax, 70)
+                width: shown ? Math.ceil(compact ? shortW : baseW + 6 + titleW + (withRoom ? roomW : 0)) : 0
                 opacity: shown ? 1 : 0
                 visible: width > 1
                 clip: true
@@ -349,30 +356,21 @@ Variants {
                     Icon { anchors.verticalCenter: parent.verticalCenter; size: 13
                         color: Schedule.current ? Theme.accent : Theme.barFg
                         d: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" }
-                    // version courte (peu de place)
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: edt.compact
-                        text: edt.tShort
-                        color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
-                    }
-                    // version complète
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: !edt.compact && edt.tStart !== ""
-                        text: edt.tStart
+                        text: edt.tTime
                         color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !edt.compact
-                        width: Math.min(implicitWidth, 150); elide: Text.ElideRight
+                        width: Math.max(0, Math.ceil(edt.titleW)); elide: Text.ElideRight
                         text: edt.tTitle
                         color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: !edt.compact && text !== ""
+                        visible: !edt.compact && edt.withRoom && text !== ""
                         text: edt.tRoom
                         color: Theme.barFg; opacity: 0.6; font.family: Theme.font; font.pixelSize: 12
                     }
