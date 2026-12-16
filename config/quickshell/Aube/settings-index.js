@@ -4,6 +4,7 @@
 //   Si on renomme une option dans Settings.qml, mettre à jour son titre ici.
 
 var items = [
+    { t: "Gestionnaire des tâches", p: "taches", k: "gestionnaire tâches task manager processus mémoire ram processeur cpu fin de tâche tuer kill appli lente" },
     { t: "Mode", p: "apparence", k: "thème jour nuit sombre clair automatique dark light" },
     { t: "Langue", p: "apparence", k: "langue language english anglais français french" },
     { t: "Couleur d'accent", p: "apparence", k: "couleur pervenche lagon sauge ambre rose graphite" },

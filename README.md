@@ -54,6 +54,7 @@
 - 🎮 **Automatic NVIDIA offload** for heavy apps on hybrid laptops
 - 🔒 **Lock screen** that matches the theme
 - 🔋 **Automatic eco mode** on battery
+- 📊 **Task manager** in Settings, like on Windows: CPU and memory graphs, apps and background processes, End task
 - 🌀 **Soft spring animations**
 
 ## 🎧 AirPods, like on a Mac

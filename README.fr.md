@@ -54,6 +54,7 @@
 - 🎮 **Carte NVIDIA automatique** pour les applis gourmandes (portables hybrides)
 - 🔒 **Écran de verrouillage** assorti au thème
 - 🔋 **Mode éco** automatique sur batterie
+- 📊 **Gestionnaire des tâches** dans les Réglages, comme sur Windows : courbes processeur et mémoire, applis et processus en arrière-plan, Fin de tâche
 - 🌀 **Animations à ressort** douces
 
 ## 🎧 AirPods, comme sur Mac

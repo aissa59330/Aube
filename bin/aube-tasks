@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+# Mesures pour le gestionnaire des tâches des Réglages : processeur, mémoire, et chaque appli.
+#
+#   aube-tasks [intervalle en secondes, 2 par défaut]
+#
+# Écrit une ligne JSON à chaque mesure (tant qu'il tourne : seulement quand la page est ouverte) :
+#   {"cpu": %, "mem": [utilisé, total] (Mo), "swap": [utilisé, total], "procs": n,
+#    "apps": [{"key", "name", "pids", "n", "cpu", "mem", "essential", "win"}, …]}
+#   win : classe de la fenêtre de l'appli (vide = processus en arrière-plan)
+# Les processus d'une même appli (même exécutable : Firefox et ses onglets…) sont regroupés.
+# La mémoire est la PSS (part réelle de chaque processus, sans compter deux fois le partagé).
+import json, os, subprocess, sys, time
+
+INTERVAL = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
+UID = os.getuid()
+ME = os.getpid()
+NCPU = os.cpu_count() or 1
+# à ne pas arrêter : la session tomberait (pas de bouton « Fin de tâche »)
+ESSENTIAL = {"systemd", "Hyprland", "hyprland", "quickshell", "qs", "pipewire", "pipewire-pulse",
+             "wireplumber", "dbus-daemon", "dbus-broker", "dbus-broker-launch", "xdg-desktop-portal",
+             "xdg-desktop-portal-hyprland", "xdg-document-portal", "xdg-permission-store",
+             "gnome-keyring-daemon", "at-spi-bus-launcher", "at-spi2-registryd", "aube-tasks",
+             "uwsm", "Xwayland", "hypridle", "polkit-gnome-authentication-agent-1", "hyprpolkitagent"}
+
+
+def total_jiffies():
+    with open("/proc/stat") as f:
+        v = [int(x) for x in f.readline().split()[1:]]
+    return sum(v), v[3] + v[4]   # total, inactif (idle + iowait)
+
+
+def meminfo():
+    m = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            k, v = line.split(":", 1)
+            m[k] = int(v.split()[0]) // 1024
+    return [m["MemTotal"] - m["MemAvailable"], m["MemTotal"]], [m["SwapTotal"] - m["SwapFree"], m["SwapTotal"]]
+
+
+def proc_info(pid):
+    """(clé de l'appli, nom affiché, temps cpu) pour un processus de l'utilisateur, sinon None."""
+    try:
+        if os.stat(f"/proc/{pid}").st_uid != UID:
+            return None
+        with open(f"/proc/{pid}/stat") as f:
+            s = f.read()
+        comm = s[s.index("(") + 1:s.rindex(")")]
+        rest = s[s.rindex(")") + 2:].split()
+        ticks = int(rest[11]) + int(rest[12])
+        try:
+            exe = os.path.basename(os.readlink(f"/proc/{pid}/exe")).replace(" (deleted)", "")
+        except OSError:
+            return None   # processus noyau ou zombie
+        # interprètes (python, node, sh…) : le script lancé dit mieux de quelle appli il s'agit
+        key = exe
+        if exe.startswith(("python", "node", "bash", "sh", "dash", "zsh", "perl", "ruby", "java")):
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                args = [a.decode(errors="replace") for a in f.read().split(b"\0") if a]
+            script = next((a for a in args[1:] if not a.startswith("-")), "")
+            if script:
+                key = os.path.basename(script)
+        return key, comm, ticks
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def pss(pid):
+    try:
+        with open(f"/proc/{pid}/smaps_rollup") as f:
+            for line in f:
+                if line.startswith("Pss:"):
+                    return int(line.split()[1])
+    except OSError:
+        pass
+    return 0
+
+
+def windows():
+    """pid → classe de sa fenêtre Hyprland (pour l'icône, et séparer applis / arrière-plan)."""
+    try:
+        out = subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, text=True, timeout=2).stdout
+        return {c["pid"]: c.get("class") or c.get("initialClass") or "" for c in json.loads(out)}
+    except Exception:
+        return {}
+
+
+prev_ticks = {}
+prev_total, prev_idle = total_jiffies()
+time.sleep(0.5)
+
+while True:
+    total, idle = total_jiffies()
+    dt = max(1, total - prev_total)
+    cpu = 100.0 * (1 - (idle - prev_idle) / dt)
+    prev_total, prev_idle = total, idle
+
+    apps, ticks_now, nprocs = {}, {}, 0
+    wins = windows()
+    for d in os.listdir("/proc"):
+        if not d.isdigit():
+            continue
+        nprocs += 1
+        pid = int(d)
+        if pid == ME:
+            continue
+        info = proc_info(pid)
+        if not info:
+            continue
+        key, comm, ticks = info
+        ticks_now[pid] = ticks
+        # % de tout le processeur (comme Windows) : temps du processus / temps total écoulé
+        used = ticks - prev_ticks.get(pid, ticks)
+        a = apps.setdefault(key, {"key": key, "name": comm, "pids": [], "cpu": 0.0, "mem": 0,
+                                  "essential": False, "win": ""})
+        if pid in wins and not a["win"]:
+            a["win"] = wins[pid]
+        a["pids"].append(pid)
+        a["cpu"] += 100.0 * used / dt
+        a["mem"] += pss(pid)
+        if key in ESSENTIAL or comm in ESSENTIAL:
+            a["essential"] = True
+    prev_ticks = ticks_now
+
+    mem, swap = meminfo()
+    out = []
+    for a in apps.values():
+        a["n"] = len(a["pids"])
+        a["cpu"] = round(a["cpu"], 1)
+        a["mem"] = round(a["mem"] / 1024)   # Mo
+        out.append(a)
+    out.sort(key=lambda a: (a["cpu"], a["mem"]), reverse=True)
+    print(json.dumps({"cpu": round(cpu, 1), "ncpu": NCPU, "mem": mem, "swap": swap, "procs": nprocs,
+                      "apps": out}, ensure_ascii=False), flush=True)
+    time.sleep(INTERVAL)

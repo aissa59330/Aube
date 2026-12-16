@@ -24,6 +24,7 @@ Scope {
         clavier: "M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10",
         energie: "M13 2L4 14h7l-1 8 9-12h-7z",
         apropos: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 16v-5M12 8h.01",
+        taches: "M3 12h4l3-8 4 16 3-8h4",
         bt: "M7 7l10 10-5 5V2l5 5L7 17",
         animations: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z",
         verrouillage: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2",
@@ -55,6 +56,7 @@ Scope {
         { id: "reseau",    name: Tr.s("Wi-Fi et Bluetooth"), sub: Tr.s("Connexions sans fil"),                                  tint: "#3b82d6" },
         { id: "clavier",   name: Tr.s("Clavier et souris"),  sub: Tr.s("Disposition, pavé tactile et pointeur"),                tint: "#4b5263" },
         { id: "energie",   name: Tr.s("Batterie et énergie"), sub: Tr.s("Autonomie, profil et extinction"),                     tint: "#2f9e6b" },
+        { id: "taches",    name: Tr.s("Gestionnaire des tâches"), sub: Tr.s("Processeur, mémoire et applis en cours"),           tint: "#e07a3f" },
         { id: "apropos",   name: Tr.s("À propos"),           sub: Tr.s("Cet ordinateur"),                                       tint: "#7b8091" }
     ]
     // ── recherche ──
@@ -471,6 +473,7 @@ Scope {
                             case "clavier": return pClavier;
                             case "energie": return pEnergie;
                             case "apropos": return pApropos;
+                            case "taches": return pTaches;
                             default: return pApparence;
                             }
                         }
@@ -1551,6 +1554,9 @@ Scope {
     }
 
     // ── Verrouillage ──
+    // gestionnaire des tâches : TaskManager.qml (chargé seulement quand la page est ouverte)
+    Component { id: pTaches; TaskManager {} }
+
     Component {
         id: pLock
         Column {
