@@ -596,6 +596,20 @@ Variants {
 
                 }
 
+                // batterie des AirPods, collée à leur icône (4 px au lieu de l'espacement de la rangée)
+                Item {
+                    visible: Output.isPods && Output.battery >= 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: podTxt.implicitWidth - 8; height: podTxt.implicitHeight
+                    Text {
+                        id: podTxt
+                        x: -8
+                        text: Output.battery + "%"
+                        color: Output.battery <= 20 ? Theme.red : Theme.barFg
+                        font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+                    }
+                }
+
                 Row {
                     id: batt
                     readonly property var dev: UPower.displayDevice
