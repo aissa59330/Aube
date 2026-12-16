@@ -28,7 +28,7 @@ FILES=(
   "$CFG/kitty/kitty.conf" "$CFG/kitty/monarch-theme.conf" "$CFG/starship.toml"
   "$CFG/systemd/user/aube-edt.service" "$CFG/systemd/user/aube-edt.timer"
 )
-SCRIPTS=(aube-airpods aube-lyrics aube-tasks aube-alttab aube-dpms aube-edt aube-lock aube-lock-status aube-snap aube-suspend aube-theme aube-unminimize
+SCRIPTS=(aube-airpods aube-lyrics aube-tasks aube-level aube-alttab aube-dpms aube-edt aube-lock aube-lock-status aube-snap aube-suspend aube-theme aube-unminimize
          mountains-wallpaper.py nvidia-run)
 
 echo "This removes Aube's files:"

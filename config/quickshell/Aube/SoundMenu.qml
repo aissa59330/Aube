@@ -3,6 +3,7 @@
 //   toujours : le volume, le choix de la sortie et un lien vers les réglages Son.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 Column {
@@ -197,6 +198,68 @@ Column {
             value: m.sink && m.sink.audio ? (Math.round(m.sink.audio.volume * 100) || 0) : 0
             muted: parent.muted
             onMoved: v => { if (m.sink && m.sink.audio) { m.sink.audio.muted = false; m.sink.audio.volume = v / 100; } }
+        }
+    }
+
+    // ── niveau sonore dans le casque, avec la zone dangereuse (comme l'iPhone) ──
+    //   aube-level mesure le son envoyé au casque ; le volume est souvent appliqué dans le casque lui-même,
+    //   donc niveau estimé ≈ 108 dB (maximum typique d'écouteurs) + niveau du son (dBFS) + volume (dB).
+    //   Repères de l'OMS : moins de 80 dB sans risque, 80 à 90 dB à limiter, plus de 90 dB dangereux.
+    Item {
+        id: lvl
+        readonly property bool head: !!m.sink && (/^bluez_output/.test(m.sink.name || "")
+                                      || /headphone|headset|casque|écouteur/i.test(m.sink.description || ""))
+        visible: head
+        width: parent.width; height: 48
+        property real pow: 0                  // puissance moyenne lissée (~3 s)
+        readonly property real vol: m.sink && m.sink.audio && !m.sink.audio.muted ? m.sink.audio.volume : 0
+        readonly property real spl: pow < 1e-9 || vol < 0.001 ? 0 : 108 + 10 * Math.log10(pow) + 60 * Math.log10(vol)
+        readonly property color zone: spl >= 90 ? Theme.red : spl >= 80 ? Theme.warn : Theme.ok
+        readonly property string word: spl <= 0 ? Tr.s("Silence") : spl >= 90 ? Tr.s("Dangereux") : spl >= 80 ? Tr.s("Élevé") : Tr.s("OK")
+        Process {
+            running: m.shown && lvl.head && !!m.sink
+            command: [Quickshell.env("HOME") + "/.local/bin/aube-level", m.sink ? m.sink.name : ""]
+            onRunningChanged: if (!running) lvl.pow = 0
+            stdout: SplitParser {
+                onRead: line => {
+                    var db = parseFloat(line); if (isNaN(db)) return;
+                    var p = db <= -90 ? 0 : Math.pow(10, db / 10);
+                    lvl.pow = lvl.pow === 0 ? p : lvl.pow * 0.92 + p * 0.08;
+                }
+            }
+        }
+        Text {
+            text: Tr.s("Niveau sonore"); color: Theme.dim
+            font.family: Theme.font; font.pixelSize: 12
+        }
+        Row {
+            anchors.right: parent.right; spacing: 6
+            Text { text: lvl.spl > 0 ? "≈ " + Math.round(lvl.spl) + " dB" : "—"; color: Theme.fg
+                font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+            Text { text: lvl.word; color: lvl.spl > 0 ? lvl.zone : Theme.dim
+                font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+                Behavior on color { ColorAnimation { duration: Theme.med } } }
+        }
+        // jauge 50 → 110 dB : zones verte, orange (80) et rouge (90)
+        Item {
+            id: gauge
+            y: 24; width: parent.width; height: 8
+            function at(db) { return width * Math.max(0, Math.min(1, (db - 50) / 60)); }
+            Rectangle { width: gauge.at(80); height: parent.height; radius: 4; color: Theme.ok; opacity: 0.22 }
+            Rectangle { x: gauge.at(80); width: gauge.at(90) - gauge.at(80); height: parent.height; color: Theme.warn; opacity: 0.22 }
+            Rectangle { x: gauge.at(90); width: gauge.width - gauge.at(90); height: parent.height; radius: 4; color: Theme.red; opacity: 0.22 }
+            Rectangle {
+                width: Math.max(lvl.spl > 0 ? 8 : 0, gauge.at(lvl.spl)); height: parent.height; radius: 4
+                color: lvl.zone
+                Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.med } }
+            }
+        }
+        Row {
+            y: 36; width: parent.width
+            Text { width: gauge.at(80) - 10; text: "50"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 9 }
+            Text { width: gauge.at(90) - gauge.at(80); text: "80"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 9 }
+            Text { text: "90"; color: Theme.dim; font.family: Theme.font; font.pixelSize: 9 }
         }
     }
 

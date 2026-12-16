@@ -36,7 +36,7 @@
 ## ✨ Fonctionnalités
 
 - 🎧 **AirPods comme sur Mac** : batterie de chaque écouteur et du boîtier, contrôle du bruit (réduction, adaptatif, transparence), icône du bon modèle
-- 🔊 **Menu Son** dans la barre : volume, choix de la sortie
+- 🔊 **Menu Son** dans la barre : volume, choix de la sortie, et niveau sonore du casque en dB avec la zone dangereuse (comme sur iPhone)
 - 🎤 **Paroles synchronisées** dans la barre : double-clic sur la musique pour remplacer le titre par les paroles, mot par mot (via [LRCLIB](https://lrclib.net), en cache)
 - 🌗 **Jour / nuit automatique** : à 8 h et 19 h, tout le bureau change (barre, fond, terminal, applis GTK, verrouillage)
 - 🫧 **Barre fine flottante** avec flou, bureaux, horloge, Wi-Fi, Bluetooth, son et batterie
