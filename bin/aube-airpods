@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Pont avec les AirPods : batterie exacte, détection d'oreille et contrôle du bruit.
+
+Parle aux AirPods avec le protocole d'accessoire d'Apple (AAP), sur le canal
+Bluetooth L2CAP 0x1001, comme le fait l'iPhone. Rien à installer : Python suffit.
+
+    aube-airpods AA:BB:CC:DD:EE:FF
+
+Sortie : une ligne JSON par événement
+    {"type": "battery", "left": 91, "right": 86, "case": null, "chargingLeft": false, ...}
+    {"type": "mode", "mode": "anc"}          anc | transparency | adaptive | off
+    {"type": "ear", "primary": "ear", "secondary": "case"}     ear | out | case
+Entrée : une commande par ligne
+    mode anc | mode transparency | mode adaptive | mode off
+
+Quitte (code 1) quand la connexion tombe : Quickshell le relance.
+Protocole décrit par le projet libre LibrePods.
+"""
+import json
+import os
+import select
+import socket
+import sys
+
+PSM = 0x1001
+HEAD = b"\x04\x00\x04\x00"
+MODES = {1: "off", 2: "anc", 3: "transparency", 4: "adaptive"}
+CODES = {v: k for k, v in MODES.items()}
+PARTS = {0x02: "right", 0x04: "left", 0x08: "case", 0x01: "single"}
+EAR = {0: "ear", 1: "out", 2: "case"}
+
+
+def out(o):
+    print(json.dumps(o), flush=True)
+
+
+def battery(d):
+    """04 00 04 00 04 00 [n] puis n × [partie, 01, niveau, état, 01] ; état 01 = en charge, 04 = absent."""
+    res = {"type": "battery", "left": None, "right": None, "case": None,
+           "chargingLeft": False, "chargingRight": False, "chargingCase": False}
+    n = d[6]
+    for i in range(n):
+        p = d[7 + i * 5: 12 + i * 5]
+        if len(p) < 5:
+            break
+        part = PARTS.get(p[0])
+        if part == "single":
+            part = "left"
+        if not part or p[3] == 0x04:
+            continue
+        res[part] = p[2]
+        res["charging" + part.capitalize()] = p[3] == 0x01
+    return res
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit("usage : aube-airpods ADRESSE")
+    s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP)
+    s.settimeout(8)
+    try:
+        s.connect((sys.argv[1], PSM))
+    except OSError as e:
+        sys.exit(f"connexion impossible : {e}")
+    s.settimeout(None)
+    s.send(bytes.fromhex("00000400010002000000000000000000"))   # poignée de main
+    s.send(bytes.fromhex("040004004d00ff00000000000000"))       # fonctionnalités
+    s.send(bytes.fromhex("040004000f00ffffffff"))               # toutes les notifications
+
+    stdin = sys.stdin.fileno()
+    buf = b""
+    while True:
+        r, _, _ = select.select([s, stdin], [], [])
+        if s in r:
+            try:
+                d = s.recv(1024)
+            except OSError:
+                d = b""
+            if not d:
+                sys.exit(1)
+            if d[:4] != HEAD or len(d) < 7:
+                continue
+            op = d[4]
+            if op == 0x04:
+                out(battery(d))
+            elif op == 0x09 and d[6] == 0x0D and len(d) > 7:
+                out({"type": "mode", "mode": MODES.get(d[7], "off")})
+            elif op == 0x06 and len(d) > 7:
+                out({"type": "ear", "primary": EAR.get(d[6], "out"), "secondary": EAR.get(d[7], "out")})
+        if stdin in r:
+            chunk = os.read(stdin, 1024)
+            if not chunk:
+                sys.exit(0)
+            buf += chunk
+            while b"\n" in buf:
+                line, buf = buf.split(b"\n", 1)
+                w = line.decode(errors="ignore").split()
+                if len(w) == 2 and w[0] == "mode" and w[1] in CODES:
+                    s.send(HEAD + bytes([0x09, 0x00, 0x0D, CODES[w[1]], 0, 0, 0]))
+
+
+if __name__ == "__main__":
+    main()

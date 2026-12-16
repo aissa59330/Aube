@@ -44,7 +44,7 @@ PKGS=(
   kitty nautilus starship
   grim slurp jq cliphist wl-clipboard brightnessctl playerctl wireplumber libnotify xdg-utils glib2
   power-profiles-daemon networkmanager bluez bluez-utils libsecret
-  python python-pillow python-numpy python-dbus python-gobject
+  python python-pillow python-numpy
   inter-font ttf-jetbrains-mono ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
   papirus-icon-theme adwaita-icon-theme adwaita-cursors
 )

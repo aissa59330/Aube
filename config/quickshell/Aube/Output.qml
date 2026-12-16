@@ -25,7 +25,7 @@ Singleton {
         "200E": "airpodsPro", "2014": "airpodsPro", "2024": "airpodsPro", "2027": "airpodsPro",
         "200A": "airpodsMax", "201F": "airpodsMax"
     })
-    onBtAddrChanged: { product = ""; if (btAddr) info.running = true; }
+    onBtAddrChanged: { product = ""; if (btAddr) info.running = true; podsRestart(); }
     Component.onCompleted: if (btAddr) info.running = true
     Process {
         id: info
@@ -56,28 +56,51 @@ Singleton {
         for (var i = 0; i < v.length; i++) if ((v[i].address || "").toUpperCase() === btAddr) return v[i];
         return null;
     }
-    // AirPods : BlueZ ne donne pas leur batterie, on la lit dans leurs annonces BLE (~/.local/bin/aube-airpods-battery)
+    // ── AirPods : pont ~/.local/bin/aube-airpods (protocole Apple AAP, comme l'iPhone) ──
+    //   batterie exacte de chaque écouteur et du boîtier, oreilles, et contrôle du bruit
     readonly property bool isPods: kind.indexOf("airpods") === 0
-    property var pods: null
-    // relance le lecteur quand le modèle est connu (l'identifiant filtre les AirPods des voisins)
+    property var pods: null          // dernière batterie reçue
+    property string mode: ""         // anc | transparency | adaptive | off ("" = inconnu)
+    // modes proposés selon le modèle (les AirPods sans réduction de bruit n'en ont aucun)
+    readonly property var modes: {
+        if (!isPods || mode === "") return [];
+        if (["2014", "2024", "2027", "201B"].indexOf(product) >= 0) return ["anc", "adaptive", "transparency", "off"];
+        if (kind === "airpodsPro" || kind === "airpodsMax") return ["anc", "transparency", "off"];
+        return [];
+    }
+    function setMode(m) { if (podsProc.running) { podsProc.write("mode " + m + "\n"); mode = m; } }
+    // qs -c Aube ipc call airpods mode transparency   ·   … airpods cycle (réduction ↔ transparence)
+    IpcHandler {
+        target: "airpods"
+        function mode(m: string): void { o.setMode(m); }
+        function cycle(): void { o.setMode(o.mode === "anc" ? "transparency" : "anc"); }
+        function get(): string { return o.mode; }
+    }
+
     function podsRestart() {
         podsProc.running = false;
-        if (isPods && product !== "") Qt.callLater(function () { podsProc.running = true; });
+        if (isPods && btAddr !== "") Qt.callLater(function () { podsProc.running = true; });
     }
     onIsPodsChanged: podsRestart()
-    onProductChanged: podsRestart()
+    // connexion perdue : on réessaie toutes les 10 s tant que les AirPods sont la sortie
+    Timer { id: podsRetry; interval: 10000; onTriggered: o.podsRestart() }
     Process {
         id: podsProc
-        command: [Quickshell.env("HOME") + "/.local/bin/aube-airpods-battery", o.product]
+        stdinEnabled: true
+        command: [Quickshell.env("HOME") + "/.local/bin/aube-airpods", o.btAddr]
         stdout: SplitParser { onRead: l => {
-            try { o.pods = JSON.parse(l); } catch (e) { return; }
-            // boîtier : connu seulement quand un écouteur est rangé dedans → on garde la dernière valeur vue
-            if (o.pods.case !== null && o.pods.case !== undefined) {
-                o.caseAt = Date.now(); o.caseLast = o.pods.case;
-                caseFile.setText(JSON.stringify({ pct: o.caseLast, at: o.caseAt, charging: !!o.pods.chargingCase }));
+            var j; try { j = JSON.parse(l); } catch (e) { return; }
+            if (j.type === "mode") o.mode = j.mode;
+            else if (j.type === "battery") {
+                o.pods = j;
+                // boîtier : connu seulement quand un écouteur est rangé dedans → on garde la dernière valeur vue
+                if (j.case !== null && j.case !== undefined) {
+                    o.caseAt = Date.now(); o.caseLast = j.case;
+                    caseFile.setText(JSON.stringify({ pct: o.caseLast, at: o.caseAt, charging: !!j.chargingCase }));
+                }
             }
         } }
-        onRunningChanged: if (!running) o.pods = null
+        onRunningChanged: if (!running) { o.pods = null; o.mode = ""; if (o.isPods) podsRetry.restart(); }
     }
     readonly property int battery: {
         if (pods) {

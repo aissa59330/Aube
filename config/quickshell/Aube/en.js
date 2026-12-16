@@ -5,6 +5,9 @@ var en = {
     // ── bar, popups ──
     "Fin du cours": "Class ends in",
     "Boîtier": "Case",
+    "Réduction": "Noise cancel",
+    "Adaptatif": "Adaptive",
+    "Transparence": "Transparency",
     "G": "L",
     "D": "R",
     "j": "d",
