@@ -1030,11 +1030,18 @@ Scope {
             id: son
             spacing: 24
             readonly property var nodes: Pipewire.nodes.values.filter(function (n) { return n.audio && !n.isStream; })
-            readonly property var sinks: nodes.filter(function (n) { return n.isSink; })
+            readonly property var sinks: nodes.filter(function (n) { return n.isSink && /^(alsa_output|bluez_output)/.test(n.name || ""); })
             readonly property var sources: nodes.filter(function (n) { return !n.isSink && (n.name || "").indexOf(".monitor") < 0; })
             readonly property var sink: Pipewire.defaultAudioSink
             readonly property var source: Pipewire.defaultAudioSource
-            PwObjectTracker { objects: son.nodes }
+            // flux des applis qui jouent du son (Spotify, Firefox…)
+            readonly property var apps: Pipewire.nodes.values.filter(function (n) {
+                // les vraies applis seulement (pas les flux internes d'un égaliseur comme Spotifast)
+                return n.audio && n.isStream && n.properties && n.properties["media.class"] === "Stream/Output/Audio"
+                    && !!n.properties["application.name"];
+            })
+            readonly property var streams: Pipewire.nodes.values.filter(function (n) { return n.isStream; })
+            PwObjectTracker { objects: son.nodes.concat(son.streams) }
             function label(n) { return n.description || n.nickname || n.name; }
 
             SCard {
@@ -1097,10 +1104,42 @@ Scope {
                     }
                 }
             }
+            // mixeur : volume de chaque appli qui joue du son, directement ici (pas besoin de pavucontrol)
             SCard {
-                SRow { title: Tr.s("Mixeur avancé"); sub: Tr.s("Volume par application"); clickable: true
-                    onClicked: { Ui.settings = false; Quickshell.execDetached(["sh", "-c", "command -v pavucontrol >/dev/null && exec pavucontrol || exec kitty wpctl status"]); }
-                    Icon { size: 14; color: Theme.dim; d: root.ic.chevron } }
+                title: Tr.s("Volume par application")
+                SRow {
+                    visible: son.apps.length === 0
+                    title: Tr.s("Aucune application ne joue de son")
+                    sub: Tr.s("Lance une musique ou une vidéo : elle apparaîtra ici")
+                }
+                Repeater {
+                    model: son.apps
+                    SRow {
+                        id: arow
+                        required property var modelData
+                        readonly property var pr: modelData.properties || ({})
+                        readonly property bool muted: modelData.audio ? modelData.audio.muted : false
+                        title: pr["application.name"] || modelData.description || modelData.name || "?"
+                        sub: pr["media.name"] && pr["media.name"] !== title ? pr["media.name"] : ""
+                        readonly property string appIcon: { var e = DesktopEntries.heuristicLookup(pr["application.process.binary"] || pr["application.name"] || "");
+                                                            var i = pr["application.icon-name"] || (e && e.icon) || "";
+                                                            return i ? Quickshell.iconPath(i, true) : ""; }
+                        icon: appIcon ? "M0 0" : root.ic.son
+                        Row { spacing: 12
+                            SSlider { anchors.verticalCenter: parent.verticalCenter; from: 0; to: 100; width: 240; suffix: " %"
+                                muted: arow.muted
+                                value: arow.modelData.audio ? Math.round(arow.modelData.audio.volume * 100) : 0
+                                onMoved: v => { if (arow.modelData.audio) { arow.modelData.audio.volume = v / 100; arow.modelData.audio.muted = false; } } }
+                            Toggle { anchors.verticalCenter: parent.verticalCenter; on: !arow.muted
+                                onToggled: if (arow.modelData.audio) arow.modelData.audio.muted = !arow.modelData.audio.muted } }
+                        // icône de l'appli par-dessus la pastille
+                        Image {
+                            parent: arow; visible: arow.appIcon !== ""
+                            x: 19; width: 22; height: 22; anchors.verticalCenter: parent.verticalCenter
+                            sourceSize: Qt.size(44, 44); smooth: true; source: arow.appIcon
+                        }
+                    }
+                }
             }
         }
     }

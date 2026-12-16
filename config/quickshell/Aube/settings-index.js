@@ -37,7 +37,7 @@ var items = [
     { t: "Durée de la pause", p: "son", k: "concentration pomodoro pause" },
     { t: "Volume", p: "son", k: "son volume haut-parleur casque sortie audio" },
     { t: "Micro", p: "son", k: "micro microphone entrée enregistrement" },
-    { t: "Mixeur avancé", p: "son", k: "mixeur volume par application pavucontrol" },
+    { t: "Volume par application", p: "son", k: "mixeur volume par application appli pavucontrol" },
     { t: "Luminosité de l'écran", p: "ecran", k: "luminosité lumière écran" },
     { t: "Veilleuse", p: "ecran", k: "lumière nuit veilleuse filtre bleu chaud" },
     { t: "Chaleur des couleurs", p: "ecran", k: "température kelvin chaud" },

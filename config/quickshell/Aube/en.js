@@ -280,6 +280,8 @@ var en = {
     "Micro": "Microphone",
     "Mixeur avancé": "Advanced mixer",
     "Volume par application": "Per-app volume",
+    "Aucune application ne joue de son": "No app is playing sound",
+    "Lance une musique ou une vidéo : elle apparaîtra ici": "Play some music or a video: it will show up here",
     "Luminosité": "Brightness",
     "Luminosité de l'écran": "Screen brightness",
     "Veilleuse": "Night light",
