@@ -583,11 +583,8 @@ Variants {
                 BarIcon {
                     id: vol
                     wheelable: true
-                    // AirPods : leur menu (batterie, contrôle du bruit) ; sinon : couper / remettre le son
-                    onClicked: {
-                        if (Output.isPods) { Ui.originX = vol.mapToItem(null, vol.width / 2, 0).x + (win.full ? 0 : 14); Ui.toggle("pods"); }
-                        else if (vol.sink && vol.sink.audio) vol.sink.audio.muted = !vol.sink.audio.muted;
-                    }
+                    // menu Son : volume, sorties, et pour les AirPods leur batterie et le contrôle du bruit
+                    onClicked: Ui.toggle("sound")
                     onWheel: w => { if (vol.sink && vol.sink.audio)
                         vol.sink.audio.volume = Math.max(0, Math.min(1, vol.sink.audio.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))) }
                     readonly property var sink: Pipewire.defaultAudioSink

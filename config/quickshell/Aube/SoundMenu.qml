@@ -1,31 +1,57 @@
-// Menu des AirPods (clic sur leur icône dans la barre), comme sur Mac :
-//   les écouteurs dessinés et animés avec leur batterie, puis le contrôle du bruit.
+// Menu Son (clic sur l'icône de son de la barre), comme sur Mac :
+//   avec des AirPods : les écouteurs dessinés et animés, leur batterie et le contrôle du bruit ;
+//   toujours : le volume, le choix de la sortie et un lien vers les réglages Son.
 import QtQuick
 import Quickshell
+import Quickshell.Services.Pipewire
 
 Column {
     id: m
     spacing: 10
-    readonly property bool shown: visible && Ui.popup === "pods"
+    readonly property bool shown: visible && Ui.popup === "sound"
     readonly property var p: Output.pods
     readonly property bool pro: Output.kind !== "airpods"
     readonly property bool max: Output.kind === "airpodsMax"
     function lvl(v) { return v === null || v === undefined ? -1 : v; }
+    readonly property var sink: Pipewire.defaultAudioSink
+    // vraies sorties seulement (carte son, Bluetooth, HDMI) : pas les sorties virtuelles des applis
+    readonly property var outs: Pipewire.nodes.values.filter(function (n) {
+        return n.audio && !n.isStream && n.isSink && /^(alsa_output|bluez_output)/.test(n.name || "");
+    })
+    PwObjectTracker { objects: m.outs }
+    function devName(n) {
+        var t = n.nickname || n.description || n.name || "";
+        // carte son du PC : « ALC257 Analog », « … HD Audio Controller » → « Haut-parleurs intégrés »
+        if (/^alsa_output/.test(n.name || "") && !/hdmi|displayport/i.test(t + (n.name || ""))
+            && /analog|speaker|HD Audio|^ALC\d+/i.test(t)) return Tr.s("Haut-parleurs intégrés");
+        return t.replace(/ Analog Stereo| Stéréo analogique| Digital Stereo.*$/g, "")
+                .replace(/\s+(de|d')\s*\S.*$/i, "");
+    }
+    // icône d'une sortie : AirPods (par modèle), casque ou haut-parleur
+    function outIcon(n) {
+        var d = n.nickname || n.description || "";
+        if (/airpods\s*max/i.test(d)) return Output.icons.airpodsMax;
+        if (/airpods\s*pro/i.test(d)) return Output.icons.airpodsPro;
+        if (/airpods/i.test(d)) return Output.icons.airpods;
+        if (/bluez/i.test(n.name || "") || /casque|headphone|headset|buds/i.test(d)) return Output.icons.headphones;
+        return "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6";
+    }
 
     // ── titre ──
     Item {
-        width: parent.width; height: 34
+        width: parent.width; height: Output.isPods ? 34 : 22
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { text: Output.desc.replace(/\s+(de|d')\s*\S.*$/i, "") || "AirPods"
+            Text { text: Output.isPods ? (Output.desc.replace(/\s+(de|d')\s*\S.*$/i, "") || "AirPods") : Tr.s("Son")
                 color: Theme.fg; font.family: Theme.font; font.pixelSize: 15; font.weight: Font.Bold }
-            Text { text: Tr.s("Connecté"); color: Theme.accent; font.family: Theme.font; font.pixelSize: 11 }
+            Text { visible: Output.isPods; text: Tr.s("Connecté"); color: Theme.accent; font.family: Theme.font; font.pixelSize: 11 }
         }
     }
 
     // ── les écouteurs, qui flottent doucement ──
     Item {
         id: stage
+        visible: Output.isPods
         width: parent.width; height: m.max ? 120 : 150
 
         // AirPods Max : le casque en grand
@@ -105,7 +131,7 @@ Column {
 
     // ── boîtier ──
     Text {
-        visible: Output.caseText !== ""
+        visible: Output.isPods && Output.caseText !== ""
         anchors.horizontalCenter: parent.horizontalCenter
         text: Output.caseText
         color: Theme.dim; font.family: Theme.font; font.pixelSize: 11
@@ -155,15 +181,72 @@ Column {
         }
     }
 
+    Rectangle { width: parent.width; height: 1; color: Theme.line; visible: Output.isPods }
+
+    // ── volume ──
+    Row {
+        width: parent.width; spacing: 10
+        readonly property bool muted: m.sink && m.sink.audio ? m.sink.audio.muted : false
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter; size: 16
+            color: parent.muted ? Theme.dim : Theme.fg
+            d: parent.muted ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6" : "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"
+            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor
+                onClicked: if (m.sink && m.sink.audio) m.sink.audio.muted = !m.sink.audio.muted }
+        }
+        SSlider {
+            width: parent.width - 26
+            from: 0; to: 100; step: 1; suffix: " %"
+            value: m.sink && m.sink.audio ? (Math.round(m.sink.audio.volume * 100) || 0) : 0
+            muted: parent.muted
+            onMoved: v => { if (m.sink && m.sink.audio) { m.sink.audio.muted = false; m.sink.audio.volume = v / 100; } }
+        }
+    }
+
     Rectangle { width: parent.width; height: 1; color: Theme.line }
 
-    // ── bas : réglages Bluetooth ──
+    // ── sortie ──
+    Text {
+        text: Tr.s("Sortie").toUpperCase()
+        color: Theme.dim; font.family: Theme.font; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 0.6
+    }
+    Repeater {
+        model: m.outs
+        Rectangle {
+            id: orow
+            required property var modelData
+            readonly property bool sel: m.sink === modelData
+            width: m.width; height: 40; radius: 10
+            color: oma.containsMouse ? Theme.win2 : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
+            Rectangle {
+                x: 6; width: 28; height: 28; radius: 14
+                anchors.verticalCenter: parent.verticalCenter
+                color: orow.sel ? Theme.accent : Theme.win2
+                Behavior on color { ColorAnimation { duration: Theme.fast } }
+                Icon { anchors.centerIn: parent; size: 15; d: m.outIcon(orow.modelData)
+                    color: orow.sel ? (Theme.dark ? "#141824" : "#ffffff") : Theme.fg }
+            }
+            Text {
+                x: 44; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter
+                text: m.devName(orow.modelData); elide: Text.ElideRight
+                color: Theme.fg; font.family: Theme.font; font.pixelSize: 13
+                font.weight: orow.sel ? Font.DemiBold : Font.Medium
+            }
+            MouseArea { id: oma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                onClicked: Pipewire.preferredDefaultAudioSink = orow.modelData }
+        }
+    }
+
+    Rectangle { width: parent.width; height: 1; color: Theme.line }
+
+    // ── bas : réglages Son ──
     Rectangle {
         width: parent.width; height: 34; radius: 10
         color: sma.containsMouse ? Theme.win2 : "transparent"
-        Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Réglages Bluetooth…")
+        Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: Tr.s("Réglages Son…")
             color: Theme.fg; font.family: Theme.font; font.pixelSize: 13 }
         MouseArea { id: sma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-            onClicked: Ui.openSettings("reseau") }
+            onClicked: Ui.openSettings("son") }
     }
 }
