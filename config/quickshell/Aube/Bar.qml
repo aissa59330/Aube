@@ -59,6 +59,18 @@ Variants {
             Behavior on radius { NumberAnimation { duration: Theme.ms(250) } }
             Rectangle { visible: win.full; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.barLine }
 
+            // ── partage de la place entre l'heure et les icônes de droite ──
+            //   sinon cours, concentration et musique débordent sur l'heure et se chevauchent.
+            //   fit 0 : tout tient · 1 : cours résumé à l'heure · 2 : + titre de la musique raccourci · 3 : cours caché
+            readonly property real roomR: rightRow.x - 14 - (cdPill.x + cdPill.width) - 10
+            readonly property real needF: Focus.active ? frow.implicitWidth + 16 + 6 : 0
+            readonly property real needM: media.show ? media.fullW : 0
+            readonly property real needE: edt.show ? edt.fullW + 6 : 0
+            readonly property real needEc: edt.show ? edt.shortW + 6 : 0
+            readonly property int fit: roomR >= needF + needM + needE ? 0
+                : roomR >= needF + needM + needEc ? 1
+                : roomR >= needF + needEc + (media.show ? 35 + 80 : 0) ? 2 : 3
+
             // entrée au démarrage : la barre descend en fondu
             opacity: 0
             Component.onCompleted: enter.start()
@@ -304,8 +316,21 @@ Variants {
                 height: win.height - 6
                 readonly property var ev: Schedule.current || Schedule.next
                 readonly property bool show: ev !== null && Config.s.barEdt !== false
-                width: show ? erow.implicitWidth + 16 : 0
-                opacity: show ? 1 : 0
+                readonly property bool compact: barBg.fit >= 1
+                readonly property bool shown: show && barBg.fit < 3
+                readonly property string tStart: ev && !Schedule.current ? Schedule.hm(ev.start) : ""
+                readonly property string tTitle: ev ? Schedule.short(ev.title) : ""
+                readonly property string tRoom: !ev ? "" : (ev.room ? ev.room.split(",")[0] : "") + (Schedule.current ? (ev.room ? " · " : "") + "→ " + Schedule.hm(ev.end) : "")
+                // version courte : juste l'heure (début du prochain cours, ou fin du cours en cours)
+                readonly property string tShort: !ev ? "" : Schedule.current ? "→ " + Schedule.hm(ev.end) : Schedule.hm(ev.start)
+                TextMetrics { id: emS; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; text: edt.tStart }
+                TextMetrics { id: emT; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium; text: edt.tTitle }
+                TextMetrics { id: emR; font.family: Theme.font; font.pixelSize: 12; text: edt.tRoom }
+                TextMetrics { id: emC; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; text: edt.tShort }
+                readonly property real fullW: 16 + 13 + (tStart ? 6 + emS.advanceWidth : 0) + 6 + Math.min(emT.advanceWidth, 150) + (tRoom ? 6 + emR.advanceWidth : 0)
+                readonly property real shortW: 16 + 13 + 6 + emC.advanceWidth
+                width: shown ? Math.ceil(compact ? shortW : fullW) : 0
+                opacity: shown ? 1 : 0
                 visible: width > 1
                 clip: true
                 Behavior on width { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
@@ -323,22 +348,31 @@ Variants {
                     Icon { anchors.verticalCenter: parent.verticalCenter; size: 13
                         color: Schedule.current ? Theme.accent : Theme.barFg
                         d: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" }
+                    // version courte (peu de place)
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: !Schedule.current && edt.ev !== null
-                        text: edt.ev ? Schedule.hm(edt.ev.start) : ""
+                        visible: edt.compact
+                        text: edt.tShort
+                        color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+                    }
+                    // version complète
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: !edt.compact && edt.tStart !== ""
+                        text: edt.tStart
                         color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
+                        visible: !edt.compact
                         width: Math.min(implicitWidth, 150); elide: Text.ElideRight
-                        text: edt.ev ? Schedule.short(edt.ev.title) : ""
+                        text: edt.tTitle
                         color: Theme.barFg; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: text !== ""
-                        text: !edt.ev ? "" : (edt.ev.room ? edt.ev.room.split(",")[0] : "") + (Schedule.current ? (edt.ev.room ? " · " : "") + "→ " + Schedule.hm(edt.ev.end) : "")
+                        visible: !edt.compact && text !== ""
+                        text: edt.tRoom
                         color: Theme.barFg; opacity: 0.6; font.family: Theme.font; font.pixelSize: 12
                     }
                 }
@@ -411,6 +445,10 @@ Variants {
                 anchors.verticalCenter: parent.verticalCenter
                 height: win.height - 6
                 readonly property bool show: Player.has && Config.s.barMedia !== false
+                // 35 = marges + égaliseur ; le titre se raccourcit quand la place manque (barBg.fit)
+                readonly property real fullW: Math.min(mtxt.implicitWidth, 200) + 35
+                readonly property real maxTxt: barBg.fit < 2 ? 200
+                    : Math.max(40, Math.min(200, barBg.roomR - barBg.needF - (barBg.fit === 2 ? barBg.needEc : 0) - 35))
                 width: show ? mrow.implicitWidth + 16 : 0
                 opacity: show ? 1 : 0
                 visible: width > 1
@@ -463,7 +501,7 @@ Variants {
                         id: mtxt
                         anchors.verticalCenter: parent.verticalCenter
                         text: Player.title + (Player.artist ? "  ·  " + Player.artist : "")
-                        width: Math.min(implicitWidth, 200); elide: Text.ElideRight
+                        width: Math.min(implicitWidth, media.maxTxt); elide: Text.ElideRight
                         color: Player.playing ? Theme.barFg : Theme.barDim
                         Behavior on color { ColorAnimation { duration: Theme.med } }
                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
