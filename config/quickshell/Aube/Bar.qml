@@ -445,10 +445,14 @@ Variants {
                 anchors.verticalCenter: parent.verticalCenter
                 height: win.height - 6
                 readonly property bool show: Player.has && Config.s.barMedia !== false
+                // mini-jaquette : ronde, collée au bord gauche de la pastille
+                readonly property bool hasArt: Player.art !== "" && coverImg.ready
+                readonly property real artW: hasArt ? artSize + 7 - 6 : 0
+                readonly property real artSize: height - 4
                 // 35 = marges + égaliseur ; le titre se raccourcit quand la place manque (barBg.fit)
-                readonly property real fullW: Math.min(mtxt.implicitWidth, 200) + 35
+                readonly property real fullW: Math.min(mtxt.implicitWidth, 200) + 35 + artW
                 readonly property real maxTxt: barBg.fit < 2 ? 200
-                    : Math.max(40, Math.min(200, barBg.roomR - barBg.needF - (barBg.fit === 2 ? barBg.needEc : 0) - 35))
+                    : Math.max(40, Math.min(200, barBg.roomR - barBg.needF - (barBg.fit === 2 ? barBg.needEc : 0) - 35 - artW))
                 width: show ? mrow.implicitWidth + 16 : 0
                 opacity: show ? 1 : 0
                 visible: width > 1
@@ -463,8 +467,20 @@ Variants {
                 }
                 Row {
                     id: mrow
-                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    x: media.hasArt ? 2 : 8; anchors.verticalCenter: parent.verticalCenter
                     spacing: 7
+                    Item {
+                        visible: media.hasArt
+                        width: media.artSize; height: media.artSize
+                        anchors.verticalCenter: parent.verticalCenter
+                        RoundImg {
+                            id: coverImg
+                            anchors.fill: parent; radius: width / 2; thumb: 64
+                            source: Player.art
+                        }
+                        // contour très léger pour détacher la jaquette du fond de la barre
+                        Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 1; border.color: Theme.barLine }
+                    }
                     // en pause : une note de musique (les trois barres au repos ressemblaient à « … »)
                     Icon {
                         visible: !Player.playing

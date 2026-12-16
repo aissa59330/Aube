@@ -5,6 +5,7 @@ import QtQuick.Effects
 Item {
     id: ri
     property alias source: img.source
+    readonly property bool ready: img.status === Image.Ready
     property real radius: 10
     property int thumb: 360
     property real blur: 0          // 0 à 1
