@@ -449,9 +449,9 @@ Variants {
                 readonly property real artW: hasArt ? artSize + 7 - 4 : 0
                 readonly property real artSize: height - 4
                 // 35 = marges + égaliseur ; le titre se raccourcit quand la place manque (barBg.fit)
-                // avec les paroles (double-clic), la pastille peut s'élargir jusqu'à 320 px
-                readonly property real capTxt: Lyrics.active ? 320 : 200
-                readonly property real fullW: Math.min(mtxt.implicitWidth, capTxt) + 35 + artW
+                // avec les paroles (double-clic) : largeur fixe de 170 px, pour que la pastille ne bouge pas à chaque mot
+                readonly property real capTxt: Lyrics.active ? 170 : 200
+                readonly property real fullW: (Lyrics.active ? capTxt : Math.min(mtxt.implicitWidth, capTxt)) + 35 + artW
                 readonly property real maxTxt: barBg.fit < 2 ? capTxt
                     : Math.max(40, Math.min(capTxt, barBg.roomR - barBg.needF - (barBg.fit === 2 ? barBg.needEc : 0) - 35 - artW))
                 width: show ? mrow.implicitWidth + 16 : 0
@@ -518,11 +518,13 @@ Variants {
                         id: mtxt
                         anchors.verticalCenter: parent.verticalCenter
                         text: Lyrics.active ? Lyrics.line : Player.title + (Player.artist ? "  ·  " + Player.artist : "")
-                        width: Math.min(implicitWidth, media.maxTxt); elide: Text.ElideRight
+                        width: Lyrics.active ? media.maxTxt : Math.min(implicitWidth, media.maxTxt)
+                        elide: Lyrics.active ? Text.ElideLeft : Text.ElideRight
                         color: Player.playing ? Theme.barFg : Theme.barDim
                         Behavior on color { ColorAnimation { duration: Theme.med } }
                         font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
-                        onTextChanged: if (Theme.anim) mIn.restart()
+                        // pas d'animation à chaque mot des paroles, seulement au changement de morceau
+                        onTextChanged: if (Theme.anim && !Lyrics.active) mIn.restart()
                         ParallelAnimation {
                             id: mIn
                             NumberAnimation { target: mtxt; property: "opacity"; from: 0; to: 1; duration: Theme.ms(260) }

@@ -31,12 +31,31 @@ Singleton {
         while (lo <= hi) { var mid = (lo + hi) >> 1; if (a[mid][0] <= t) { r = mid; lo = mid + 1; } else hi = mid - 1; }
         return r;
     }
+    // mot par mot : LRCLIB ne donne que l'heure de chaque ligne, alors les mots sont répartis
+    // sur la ligne selon leur longueur (la ligne dure jusqu'à la suivante, ~0,08 s par lettre au plus)
+    // et on n'affiche que les derniers mots chantés (28 caractères max) : une pastille courte
+    readonly property string words: {
+        if (idx < 0) return "♪";
+        var text = lines[idx][1];
+        if (text === "") return "♪";
+        var w = text.split(/\s+/), start = lines[idx][0];
+        var gap = idx + 1 < lines.length ? lines[idx + 1][0] - start : 5;
+        var chars = 0;
+        for (var i = 0; i < w.length; i++) chars += w[i].length + 1;
+        var dur = Math.max(0.6, Math.min(gap - 0.15, chars * 0.08));
+        var done = Math.max(0, (pos + 0.25 - start) / dur) * chars;
+        var cur = 0, acc = 0;
+        for (i = 0; i < w.length; i++) { acc += w[i].length + 1; cur = i; if (acc > done) break; }
+        var out = w[cur], n = out.length;
+        for (i = cur - 1; i >= 0 && n + w[i].length + 1 <= 28; i--) { out = w[i] + " " + out; n += w[i].length + 1; }
+        return out;
+    }
     // texte à afficher dans la barre
     readonly property string line: status === "" ? Tr.s("Recherche des paroles…")
         : status === "instrumental" ? "♪  " + Tr.s("Instrumental")
-        : status === "none" ? Tr.s("Pas de paroles pour ce morceau")
-        : status === "error" ? Tr.s("Paroles indisponibles (hors ligne)")
-        : idx < 0 || lines[idx][1] === "" ? "♪" : lines[idx][1]
+        : status === "none" ? Tr.s("Pas de paroles")
+        : status === "error" ? Tr.s("Hors ligne")
+        : words
 
     // qs -c Aube ipc call lyrics toggle   (pour un raccourci clavier)
     IpcHandler { target: "lyrics"; function toggle(): void { l.toggle(); } }
@@ -51,9 +70,9 @@ Singleton {
         }
     }
 
-    // position fine (4 fois par seconde) seulement quand les paroles sont affichées
+    // position fine (8 fois par seconde) seulement quand les paroles sont affichées
     Timer {
-        interval: 250; repeat: true; triggeredOnStart: true
+        interval: 120; repeat: true; triggeredOnStart: true
         running: l.active && Player.playing
         onTriggered: { var c = Player.cur; if (c) { c.positionChanged(); l.pos = c.positionSupported ? c.position : 0; } }
     }
