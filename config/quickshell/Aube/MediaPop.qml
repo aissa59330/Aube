@@ -8,7 +8,10 @@ PanelWindow {
     exclusionMode: ExclusionMode.Normal   // passe au-dessus des fenêtres sans les pousser
     id: w
     readonly property bool open: Ui.popup === "media"
-    visible: open || leave.running
+    // « alive » ne dépend pas directement de l'ouverture : sinon la fenêtre disparaît une image
+    // à la fermeture puis revient pour l'animation de sortie, qui relance celle d'ouverture (clignotement)
+    property bool alive: false
+    visible: alive
     anchors { top: true; left: true }
     readonly property real sw: screen ? screen.width : 1920
     margins { top: 8; left: Math.max(14, Math.min(sw - 374, (Ui.originX < 0 ? sw / 2 : Ui.originX) - 180)) }
@@ -19,7 +22,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     onVisibleChanged: if (visible) appear.restart()
-    onOpenChanged: if (!open) leave.restart()
+    onOpenChanged: { if (open) { leave.stop(); if (w.alive) appear.restart(); w.alive = true; } else leave.restart(); }
 
     Item {
         id: holder
@@ -38,6 +41,7 @@ PanelWindow {
         }
         ParallelAnimation {
             id: leave
+            onFinished: if (!open) w.alive = false
             NumberAnimation { target: holder; property: "opacity"; to: 0; duration: Theme.ms(170) }
             NumberAnimation { target: holder; property: "sc"; to: 0.3; duration: Theme.ms(180); easing.type: Easing.InCubic }
         }

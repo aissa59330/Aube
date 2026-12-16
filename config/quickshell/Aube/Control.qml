@@ -111,7 +111,10 @@ Scope {
     PanelWindow {
         exclusionMode: ExclusionMode.Normal   // passe au-dessus des fenêtres sans les pousser
         id: win
-        visible: root.open || leave.running
+        // « alive » ne dépend pas directement de l'ouverture : sinon la fenêtre disparaît une image
+        // à la fermeture puis revient pour l'animation de sortie, qui relance celle d'ouverture (clignotement)
+        property bool alive: false
+        visible: alive
         anchors.top: true
         margins.top: 8
         implicitWidth: 384
@@ -122,7 +125,7 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         onVisibleChanged: if (visible) appear.restart()
-        Connections { target: root; function onOpenChanged() { if (!root.open) leave.restart(); } }
+        Connections { target: root; function onOpenChanged() { if (root.open) { leave.stop(); if (win.alive) appear.restart(); win.alive = true; } else leave.restart(); } }
 
         Rectangle {
             id: card
@@ -164,6 +167,7 @@ Scope {
             }
             ParallelAnimation {
                 id: leave
+                onFinished: if (!root.open) win.alive = false
                 NumberAnimation { target: card; property: "opacity"; to: 0; duration: Theme.ms(180) }
                 NumberAnimation { target: card; property: "sc"; to: 0.4; duration: Theme.ms(200); easing.type: Easing.InCubic }
             }
