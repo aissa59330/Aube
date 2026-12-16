@@ -287,44 +287,6 @@ Scope {
                     }
                 }
 
-                // ── contrôle du bruit des AirPods (seulement s'ils sont la sortie et le gèrent) ──
-                Row {
-                    id: noise
-                    visible: Output.modes.length > 0
-                    width: parent.width; spacing: 6
-                    readonly property var info: ({
-                        anc: { name: Tr.s("Réduction"), icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" },
-                        adaptive: { name: Tr.s("Adaptatif"), icon: "M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" },
-                        transparency: { name: Tr.s("Transparence"), icon: "M2 12h3M19 12h3M7 8v8M12 5v14M17 8v8" },
-                        off: { name: Tr.s("Désactivé"), icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8" }
-                    })
-                    Repeater {
-                        model: Output.modes
-                        Rectangle {
-                            id: nz
-                            required property string modelData
-                            readonly property bool on: Output.mode === modelData
-                            width: (noise.width - noise.spacing * (Output.modes.length - 1)) / Output.modes.length; height: 52; radius: 14
-                            color: on ? Theme.soft : (nzma.containsMouse ? Qt.darker(Theme.card, Theme.dark ? 0.85 : 1.03) : Theme.card)
-                            border.width: 1; border.color: on ? Theme.accent : Theme.line
-                            Behavior on color { ColorAnimation { duration: Theme.fast } }
-                            Behavior on border.color { ColorAnimation { duration: Theme.fast } }
-                            scale: nzma.pressed ? 0.95 : 1
-                            Behavior on scale { NumberAnimation { duration: Theme.ms(240); easing.type: Easing.OutBack; easing.overshoot: 2.6 } }
-                            Column {
-                                anchors.centerIn: parent; spacing: 4
-                                Icon { anchors.horizontalCenter: parent.horizontalCenter; size: 16
-                                    color: nz.on ? Theme.accent : Theme.fg; d: noise.info[nz.modelData].icon }
-                                Text { anchors.horizontalCenter: parent.horizontalCenter
-                                    text: noise.info[nz.modelData].name; color: nz.on ? Theme.accent : Theme.fg
-                                    font.family: Theme.font; font.pixelSize: 11; font.weight: nz.on ? Font.DemiBold : Font.Medium }
-                            }
-                            MouseArea { id: nzma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: Output.setMode(nz.modelData) }
-                        }
-                    }
-                }
-
                 // ── scènes : un clic règle plusieurs choses, un second clic remet comme avant ──
                 Row {
                     width: parent.width; spacing: 8

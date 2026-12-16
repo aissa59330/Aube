@@ -1,4 +1,4 @@
-// Menus de la barre : Wi-Fi et Bluetooth (la logique est dans Net.qml, les listes dans WifiList / BtList).
+// Menus de la barre : Wi-Fi, Bluetooth et AirPods (la logique est dans Net.qml, les listes dans WifiList / BtList).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -6,7 +6,7 @@ import Quickshell.Wayland
 
 Scope {
     id: root
-    readonly property bool open: Ui.popup === "wifi" || Ui.popup === "bt"
+    readonly property bool open: Ui.popup === "wifi" || Ui.popup === "bt" || Ui.popup === "pods"
 
     // qs -c Aube ipc call popup toggle wifi | bt
     IpcHandler {
@@ -47,7 +47,7 @@ Scope {
         Rectangle {
             id: card
             width: 340
-            height: Ui.popup === "bt" ? btCol.implicitHeight + 24 : wifiCol.implicitHeight + 24
+            height: (Ui.popup === "bt" ? btCol.implicitHeight : Ui.popup === "pods" ? podsCol.implicitHeight : wifiCol.implicitHeight) + 24
             radius: 16
             color: Theme.win
             border.width: 1
@@ -72,6 +72,7 @@ Scope {
             }
             WifiList { id: wifiCol; visible: Ui.popup === "wifi"; x: 12; y: 12; width: parent.width - 24 }
             BtList { id: btCol; visible: Ui.popup === "bt"; x: 12; y: 12; width: parent.width - 24 }
+            PodsMenu { id: podsCol; visible: Ui.popup === "pods"; x: 12; y: 12; width: parent.width - 24 }
         }
     }
 }
