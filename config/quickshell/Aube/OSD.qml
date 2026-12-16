@@ -98,7 +98,7 @@ Scope {
                 visible: pill.named
                 x: 44; y: 8; width: 140
                 // nom de la sortie + batterie des écouteurs Bluetooth
-                text: osd.outName + (Output.battery >= 0 ? "  ·  " + Output.battery + " %" : ""); elide: Text.ElideRight
+                text: osd.outName + (Output.batteryText ? "  ·  " + Output.batteryText : ""); elide: Text.ElideRight
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium
             }
             Rectangle {

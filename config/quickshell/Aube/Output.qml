@@ -56,7 +56,35 @@ Singleton {
         for (var i = 0; i < v.length; i++) if ((v[i].address || "").toUpperCase() === btAddr) return v[i];
         return null;
     }
-    readonly property int battery: btDev && btDev.batteryAvailable ? Math.round(btDev.battery * 100) : -1
+    // AirPods : BlueZ ne donne pas leur batterie, on la lit dans leurs annonces BLE (~/.local/bin/aube-airpods-battery)
+    readonly property bool isPods: kind.indexOf("airpods") === 0
+    property var pods: null
+    // relance le lecteur quand le modèle est connu (l'identifiant filtre les AirPods des voisins)
+    function podsRestart() {
+        podsProc.running = false;
+        if (isPods && product !== "") Qt.callLater(function () { podsProc.running = true; });
+    }
+    onIsPodsChanged: podsRestart()
+    onProductChanged: podsRestart()
+    Process {
+        id: podsProc
+        command: [Quickshell.env("HOME") + "/.local/bin/aube-airpods-battery", o.product]
+        stdout: SplitParser { onRead: l => { try { o.pods = JSON.parse(l); } catch (e) {} } }
+        onRunningChanged: if (!running) o.pods = null
+    }
+    readonly property int battery: {
+        if (pods) {
+            var v = [pods.left, pods.right].filter(function (x) { return x !== null && x !== undefined; });
+            if (v.length) return Math.min.apply(null, v);
+        }
+        return btDev && btDev.batteryAvailable ? Math.round(btDev.battery * 100) : -1;
+    }
+    // texte court : « 80 % », ou « G 80 % · D 60 % » si les deux écouteurs sont très différents
+    readonly property string batteryText: {
+        if (pods && pods.left !== null && pods.right !== null && Math.abs(pods.left - pods.right) > 10)
+            return Tr.s("G") + " " + pods.left + " % · " + Tr.s("D") + " " + pods.right + " %";
+        return battery >= 0 ? battery + " %" : "";
+    }
 
     // ── icônes 24×24 (trait) ──
     readonly property var icons: ({
