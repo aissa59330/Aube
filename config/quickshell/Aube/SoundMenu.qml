@@ -14,10 +14,7 @@ Column {
     readonly property bool max: Output.kind === "airpodsMax"
     function lvl(v) { return v === null || v === undefined ? -1 : v; }
     readonly property var sink: Pipewire.defaultAudioSink
-    // vraies sorties seulement (carte son, Bluetooth, HDMI) : pas les sorties virtuelles des applis
-    readonly property var outs: Pipewire.nodes.values.filter(function (n) {
-        return n.audio && !n.isStream && n.isSink && /^(alsa_output|bluez_output)/.test(n.name || "");
-    })
+    readonly property var outs: Pipewire.nodes.values.filter(function (n) { return n.audio && !n.isStream && n.isSink; })
     PwObjectTracker { objects: m.outs }
     function devName(n) {
         var t = n.nickname || n.description || n.name || "";
@@ -224,8 +221,12 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 color: orow.sel ? Theme.accent : Theme.win2
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
-                Icon { anchors.centerIn: parent; size: 15; d: m.outIcon(orow.modelData)
+                readonly property string logo: Output.isVirtual(orow.modelData) ? Output.appIcon(orow.modelData) : ""
+                Icon { anchors.centerIn: parent; size: 15; d: m.outIcon(orow.modelData); visible: parent.logo === ""
                     color: orow.sel ? (Theme.dark ? "#141824" : "#ffffff") : Theme.fg }
+                // sortie d'une appli (Spotifast…) : son logo
+                Image { anchors.centerIn: parent; width: 18; height: 18; visible: parent.logo !== ""
+                    source: parent.logo; sourceSize: Qt.size(36, 36); smooth: true }
             }
             Text {
                 x: 44; width: parent.width - 54; anchors.verticalCenter: parent.verticalCenter

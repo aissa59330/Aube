@@ -181,6 +181,29 @@ Singleton {
         return "";
     }
     // batterie à afficher pour un appareil : celle des AirPods (lue en BLE) s'il s'agit de la sortie actuelle
+    // appli derrière un nœud son (flux d'une appli, ou sortie virtuelle comme l'égaliseur de Spotifast)
+    function appEntry(n) {
+        var p = n.properties || {};
+        var keys = [p["application.process.binary"], p["application.name"], (n.name || "").split(".")[0]];
+        for (var i = 0; i < keys.length; i++)
+            if (keys[i]) { var e = DesktopEntries.heuristicLookup(keys[i]); if (e) return e; }
+        return null;
+    }
+    function appIcon(n) {
+        var p = n.properties || {};
+        var i = p["application.icon-name"] || "";
+        if (!i) { var e = appEntry(n); i = e && e.icon ? e.icon : ""; }
+        return i ? Quickshell.iconPath(i, true) : "";
+    }
+    function appName(n) {
+        var p = n.properties || {};
+        if (p["application.name"]) return p["application.name"];
+        var e = appEntry(n);
+        return e ? e.name : (n.description || n.name || "?");
+    }
+    // sortie virtuelle créée par une appli (pas une carte son ni un appareil Bluetooth)
+    function isVirtual(n) { return !/^(alsa_output|bluez_output|alsa_input|bluez_input)/.test(n.name || ""); }
+
     function devBattery(dev) {
         if (dev && isPods && (dev.address || "").toUpperCase() === btAddr && batteryText) return batteryText;
         return dev && dev.batteryAvailable ? Math.round(dev.battery * 100) + " %" : "";

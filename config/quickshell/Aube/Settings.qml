@@ -1030,15 +1030,13 @@ Scope {
             id: son
             spacing: 24
             readonly property var nodes: Pipewire.nodes.values.filter(function (n) { return n.audio && !n.isStream; })
-            readonly property var sinks: nodes.filter(function (n) { return n.isSink && /^(alsa_output|bluez_output)/.test(n.name || ""); })
+            readonly property var sinks: nodes.filter(function (n) { return n.isSink; })
             readonly property var sources: nodes.filter(function (n) { return !n.isSink && (n.name || "").indexOf(".monitor") < 0; })
             readonly property var sink: Pipewire.defaultAudioSink
             readonly property var source: Pipewire.defaultAudioSource
             // flux des applis qui jouent du son (Spotify, Firefox…)
             readonly property var apps: Pipewire.nodes.values.filter(function (n) {
-                // les vraies applis seulement (pas les flux internes d'un égaliseur comme Spotifast)
-                return n.audio && n.isStream && n.properties && n.properties["media.class"] === "Stream/Output/Audio"
-                    && !!n.properties["application.name"];
+                return n.audio && n.isStream && n.properties && n.properties["media.class"] === "Stream/Output/Audio";
             })
             readonly property var streams: Pipewire.nodes.values.filter(function (n) { return n.isStream; })
             PwObjectTracker { objects: son.nodes.concat(son.streams) }
@@ -1072,8 +1070,14 @@ Scope {
                     model: son.sinks
                     SRow {
                         required property var modelData
+                        id: srow
                         title: son.label(modelData); clickable: true
+                        readonly property string logo: Output.isVirtual(modelData) ? Output.appIcon(modelData) : ""
+                        icon: logo ? "M0 0" : ""
                         onClicked: Pipewire.preferredDefaultAudioSink = modelData
+                        Image { parent: srow; visible: srow.logo !== ""; x: 19; width: 22; height: 22
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: srow.logo; sourceSize: Qt.size(44, 44); smooth: true }
                         Rectangle { width: 18; height: 18; radius: 9; color: "transparent"
                             border.width: son.sink === parent.parent.modelData ? 5 : 1.5
                             border.color: son.sink === parent.parent.modelData ? Theme.accent : Theme.dim }
@@ -1119,11 +1123,9 @@ Scope {
                         required property var modelData
                         readonly property var pr: modelData.properties || ({})
                         readonly property bool muted: modelData.audio ? modelData.audio.muted : false
-                        title: pr["application.name"] || modelData.description || modelData.name || "?"
+                        title: Output.appName(modelData)
                         sub: pr["media.name"] && pr["media.name"] !== title ? pr["media.name"] : ""
-                        readonly property string appIcon: { var e = DesktopEntries.heuristicLookup(pr["application.process.binary"] || pr["application.name"] || "");
-                                                            var i = pr["application.icon-name"] || (e && e.icon) || "";
-                                                            return i ? Quickshell.iconPath(i, true) : ""; }
+                        readonly property string appIcon: Output.appIcon(modelData)
                         icon: appIcon ? "M0 0" : root.ic.son
                         Row { spacing: 12
                             SSlider { anchors.verticalCenter: parent.verticalCenter; from: 0; to: 100; width: 240; suffix: " %"
