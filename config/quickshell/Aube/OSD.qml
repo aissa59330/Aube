@@ -92,13 +92,13 @@ Scope {
                 color: osd.muted ? Theme.dim : Theme.accent
                 d: osd.kind === "light"
                    ? "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-                   : (osd.muted || osd.value < 0.01 ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"
-                      : osd.value < 0.5 ? "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6" : "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11")
+                   : Output.icon(osd.value, osd.muted)   // AirPods, casque ou haut-parleur
             }
             Text {
                 visible: pill.named
                 x: 44; y: 8; width: 140
-                text: osd.outName; elide: Text.ElideRight
+                // nom de la sortie + batterie des écouteurs Bluetooth
+                text: osd.outName + (Output.battery >= 0 ? "  ·  " + Output.battery + " %" : ""); elide: Text.ElideRight
                 color: Theme.dim; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Medium
             }
             Rectangle {

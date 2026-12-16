@@ -592,9 +592,7 @@ Variants {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.barFg
                     readonly property real level: sink && sink.audio ? sink.audio.volume : 0
-                    d: muted || level < 0.01 ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"
-                       : level < 0.5 ? "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"
-                       : "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"
+                    d: Output.icon(level, muted)      // AirPods, casque ou haut-parleur
 
                 }
 

@@ -1,0 +1,80 @@
+pragma Singleton
+// Sortie audio courante : AirPods (par modèle), casque ou haut-parleurs (+ batterie si Bluetooth).
+//   utilisé par la pastille de volume (OSD) et l'icône de son de la barre.
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Pipewire
+import Quickshell.Bluetooth
+
+Singleton {
+    id: o
+    readonly property var sink: Pipewire.defaultAudioSink
+    PwObjectTracker { objects: [o.sink] }
+
+    readonly property string desc: sink ? (sink.description || sink.nickname || "") : ""
+    readonly property var props: sink && sink.properties ? sink.properties : ({})
+    readonly property bool bt: sink ? (sink.name || "").indexOf("bluez") === 0 : false
+    readonly property string btAddr: (props["api.bluez5.address"] || "").toUpperCase()
+
+    // ── modèle Apple : lu dans le Modalias Bluetooth (marche même si les écouteurs sont renommés) ──
+    //   v004C = Apple ; pXXXX = produit
+    property string product: ""
+    readonly property var apple: ({
+        "2002": "airpods", "200F": "airpods", "2013": "airpods", "2019": "airpods", "201B": "airpods",
+        "200E": "airpodsPro", "2014": "airpodsPro", "2024": "airpodsPro", "2027": "airpodsPro",
+        "200A": "airpodsMax", "201F": "airpodsMax"
+    })
+    onBtAddrChanged: { product = ""; if (btAddr) info.running = true; }
+    Component.onCompleted: if (btAddr) info.running = true
+    Process {
+        id: info
+        command: ["bluetoothctl", "info", o.btAddr]
+        stdout: StdioCollector { onStreamFinished: {
+            var m = /Modalias:\s*bluetooth:v004Cp([0-9A-F]{4})/i.exec(text);
+            o.product = m ? m[1].toUpperCase() : "";
+        } }
+    }
+
+    // « airpods », « airpodsPro », « airpodsMax », « headphones » ou « speaker »
+    readonly property string kind: {
+        if (apple[product]) return apple[product];
+        // secours : d'après le nom
+        if (/airpods\s*max/i.test(desc)) return "airpodsMax";
+        if (/airpods\s*pro/i.test(desc)) return "airpodsPro";
+        if (/airpods/i.test(desc)) return "airpods";
+        var ff = props["device.form-factor"] || "";
+        if (bt || /headphone|headset|casque|buds|écouteur|earphone/i.test(desc)
+            || ff === "headphone" || ff === "headset" || ff === "hands-free") return "headphones";
+        return "speaker";
+    }
+
+    // batterie de l'appareil Bluetooth (-1 si inconnue)
+    readonly property var btDev: {
+        if (!btAddr) return null;
+        var v = Bluetooth.devices.values;
+        for (var i = 0; i < v.length; i++) if ((v[i].address || "").toUpperCase() === btAddr) return v[i];
+        return null;
+    }
+    readonly property int battery: btDev && btDev.batteryAvailable ? Math.round(btDev.battery * 100) : -1
+
+    // ── icônes 24×24 (trait) ──
+    readonly property var icons: ({
+        // AirPods : tête ronde + longue tige
+        airpods: "M3.5 7a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M9.5 9.5V20M13.5 7a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M14.5 9.5V20",
+        // AirPods Pro : embout en silicone + tige courte
+        airpodsPro: "M4.2 8.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0M1.8 11.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M9.3 11.2V16.5"
+                  + "M13.2 8.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0-6.6 0M19.4 11.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M14.7 11.2V16.5",
+        // AirPods Max : arceau + coussinets rectangulaires
+        airpodsMax: "M4 13v-2a8 8 0 0 1 16 0v2M8.5 4.8h7M3 13h4v7H4.5A1.5 1.5 0 0 1 3 18.5zM21 13h-4v7h2.5a1.5 1.5 0 0 0 1.5-1.5z",
+        headphones: "M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"
+    })
+
+    // icône selon la sortie et le niveau ; muet : l'appareil est barré
+    function icon(level, muted) {
+        if (icons[kind]) return icons[kind] + (muted ? "M3 3l18 18" : "");
+        return muted || level < 0.01 ? "M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"
+             : level < 0.5 ? "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"
+             : "M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11";
+    }
+}
