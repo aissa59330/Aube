@@ -27,7 +27,7 @@
 
 ![Aube, day and night](screenshots/banniere.png)
 
-[**Install**](#2-install) · [**Gallery**](#-gallery) · [**Shortcuts**](#4-keyboard-shortcuts) · [**Customize**](#6-customize) · [**Uninstall**](#8-uninstall) · [**Troubleshooting**](#9-troubleshooting)
+[**Install**](#2-install) · [**AirPods**](#-airpods-like-on-a-mac) · [**Gallery**](#-gallery) · [**Shortcuts**](#4-keyboard-shortcuts) · [**Customize**](#6-customize) · [**Uninstall**](#8-uninstall) · [**Troubleshooting**](#9-troubleshooting)
 
 </div>
 
@@ -35,6 +35,8 @@
 
 ## ✨ Features
 
+- 🎧 **AirPods like on a Mac**: battery of each earbud and the case, noise control (noise cancellation, adaptive, transparency), model-accurate icons
+- 🔊 **Sound menu** in the bar: volume, output picker
 - 🌗 **Automatic day / night**: at 8 am and 7 pm the whole desktop switches (bar, wallpaper, terminal, GTK apps, lock screen)
 - 🫧 **Slim floating bar** with blur, workspaces, clock, Wi-Fi, Bluetooth, sound and battery
 - 🔍 **Launcher**: apps, built-in calculator and file search
@@ -52,6 +54,28 @@
 - 🔒 **Lock screen** that matches the theme
 - 🔋 **Automatic eco mode** on battery
 - 🌀 **Soft spring animations**
+
+## 🎧 AirPods, like on a Mac
+
+Click the sound icon in the bar: your AirPods appear, gently floating, with the battery of each earbud.
+Switch between **noise cancellation**, **adaptive**, **transparency** and **off** in one click.
+
+<div align="center">
+
+![AirPods menu, day and night](screenshots/airpods-menu.png)
+
+</div>
+
+- 🔋 **Exact battery** of the left and right earbuds, and of the case when an earbud is inside (the last value is remembered)
+- 🔇 **Noise control** synced both ways: press the stem and the menu follows
+- 🎨 **The right icon** for AirPods, AirPods Pro and AirPods Max, even if you renamed them, in the bar, the volume popup and the Bluetooth lists
+- ⌨️ **Shortcut-ready**: `qs -c Aube ipc call airpods cycle` toggles noise cancellation ↔ transparency
+
+| Volume popup and bar, day | Night |
+|---|---|
+| ![AirPods volume popup, day](screenshots/jour-airpods-osd.png) | ![AirPods volume popup, night](screenshots/nuit-airpods-osd.png) |
+
+<sub>Nothing to install: `aube-airpods` talks to the AirPods with Apple's accessory protocol, like an iPhone does (protocol documented by the <a href="https://github.com/librepods-org/librepods">LibrePods</a> project).</sub>
 
 ## 📸 Gallery
 

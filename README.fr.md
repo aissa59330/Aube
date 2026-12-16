@@ -27,7 +27,7 @@
 
 ![Aube, jour et nuit](screenshots/banniere.png)
 
-[**Installation**](#2-installation) · [**Galerie**](#-galerie) · [**Raccourcis**](#4-raccourcis-clavier) · [**Personnalisation**](#6-personnalisation) · [**Désinstaller**](#8-désinstaller) · [**Dépannage**](#9-dépannage)
+[**Installation**](#2-installation) · [**AirPods**](#-airpods-comme-sur-mac) · [**Galerie**](#-galerie) · [**Raccourcis**](#4-raccourcis-clavier) · [**Personnalisation**](#6-personnalisation) · [**Désinstaller**](#8-désinstaller) · [**Dépannage**](#9-dépannage)
 
 </div>
 
@@ -35,6 +35,8 @@
 
 ## ✨ Fonctionnalités
 
+- 🎧 **AirPods comme sur Mac** : batterie de chaque écouteur et du boîtier, contrôle du bruit (réduction, adaptatif, transparence), icône du bon modèle
+- 🔊 **Menu Son** dans la barre : volume, choix de la sortie
 - 🌗 **Jour / nuit automatique** : à 8 h et 19 h, tout le bureau change (barre, fond, terminal, applis GTK, verrouillage)
 - 🫧 **Barre fine flottante** avec flou, bureaux, horloge, Wi-Fi, Bluetooth, son et batterie
 - 🔍 **Lanceur** : applis, calculatrice intégrée et recherche de fichiers
@@ -52,6 +54,28 @@
 - 🔒 **Écran de verrouillage** assorti au thème
 - 🔋 **Mode éco** automatique sur batterie
 - 🌀 **Animations à ressort** douces
+
+## 🎧 AirPods, comme sur Mac
+
+Clique sur l'icône de son dans la barre : tes AirPods apparaissent en flottant doucement, avec la batterie de chaque écouteur.
+Passe de la **réduction de bruit** à l'**adaptatif**, à la **transparence** ou à **désactivé** en un clic.
+
+<div align="center">
+
+![Menu AirPods, jour et nuit](screenshots/airpods-menu.png)
+
+</div>
+
+- 🔋 **Batterie exacte** des écouteurs gauche et droit, et du boîtier quand un écouteur est dedans (la dernière valeur est retenue)
+- 🔇 **Contrôle du bruit** synchronisé dans les deux sens : un appui sur la tige et le menu suit
+- 🎨 **La bonne icône** pour AirPods, AirPods Pro et AirPods Max, même renommés : barre, pastille de volume et listes Bluetooth
+- ⌨️ **Prêt pour un raccourci** : `qs -c Aube ipc call airpods cycle` passe de la réduction à la transparence
+
+| Pastille de volume et barre, jour | Nuit |
+|---|---|
+| ![Pastille de volume AirPods, jour](screenshots/jour-airpods-osd.png) | ![Pastille de volume AirPods, nuit](screenshots/nuit-airpods-osd.png) |
+
+<sub>Rien à installer : `aube-airpods` parle aux AirPods avec le protocole d'accessoire d'Apple, comme un iPhone (protocole documenté par le projet <a href="https://github.com/librepods-org/librepods">LibrePods</a>).</sub>
 
 ## 📸 Galerie
 
