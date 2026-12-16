@@ -62,7 +62,7 @@ Variants {
             // ── partage de la place entre l'heure et les icônes de droite ──
             //   sinon cours, concentration et musique débordent sur l'heure et se chevauchent.
             //   fit 0 : tout tient · 1 : cours résumé à l'heure · 2 : + titre de la musique raccourci · 3 : cours caché
-            readonly property real roomR: rightRow.x - 14 - (cdPill.x + cdPill.width) - 10
+            readonly property real roomR: rightRow.x - 14 - (clockHit.x + clockHit.width) - 10
             readonly property real needF: Focus.active ? frow.implicitWidth + 16 + 6 : 0
             readonly property real needM: media.show ? media.fullW : 0
             readonly property real needE: edt.show ? edt.fullW + 6 : 0
@@ -82,6 +82,7 @@ Variants {
 
             // ── gauche ──
             Row {
+                id: leftRow
                 anchors.left: parent.left
                 anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
@@ -147,7 +148,7 @@ Variants {
                     font.pixelSize: 12
                     font.weight: Font.Medium
                     elide: Text.ElideRight
-                    width: Math.min(implicitWidth, 260)
+                    width: Math.min(implicitWidth, Countdown.shown ? 160 : 260)
                     onTextChanged: appIn.restart()
                     ParallelAnimation {
                         id: appIn
@@ -182,11 +183,11 @@ Variants {
                     } }
             }
 
-            // ── minuteur : anneau + temps restant, juste à droite de l'heure ──
+            // ── minuteur : anneau + temps restant, à gauche juste après le nom de l'appli ──
             //   clic : menu ; clic milieu : pause ; molette : ± 1 min
             Item {
                 id: cdPill
-                anchors.left: clockHit.right; anchors.leftMargin: Countdown.shown ? 6 : 0
+                anchors.left: leftRow.right; anchors.leftMargin: Countdown.shown ? 10 : 0
                 anchors.verticalCenter: parent.verticalCenter
                 height: win.height - 6
                 width: Countdown.shown ? cdRow.implicitWidth + 16 : 0
